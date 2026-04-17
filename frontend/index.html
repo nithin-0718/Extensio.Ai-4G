@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chrome Extension Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #0f0f0f; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; min-height: 100vh; }
+    h1 { font-size: 2rem; margin-bottom: 10px; color: #4f8ef7; }
+    p { color: #aaa; margin-bottom: 30px; }
+    textarea { width: 100%; max-width: 600px; height: 120px; padding: 15px; border-radius: 10px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 1rem; resize: none; }
+    button { margin-top: 15px; padding: 12px 30px; background: #4f8ef7; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #3a7de0; }
+    #output { margin-top: 40px; width: 100%; max-width: 600px; }
+    .file-block { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+    .file-block h3 { padding: 10px 15px; background: #4f8ef7; font-size: 0.9rem; }
+    .file-block pre { padding: 15px; overflow-x: auto; font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; }
+    #loader { display: none; margin-top: 20px; color: #4f8ef7; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>🧩 Extension Generator</h1>
+  <p>Describe your Chrome extension and AI will build it!</p>
+
+  <textarea id="prompt" placeholder="e.g. Make a dark mode toggle extension..."></textarea>
+  <br/>
+  <button onclick="generate()">⚡ Generate Extension</button>
+  <div id="loader">⏳ Generating... please wait</div>
+
+  <div id="output"></div>
+
+  <script>
+    async function generate() {
+      const prompt = document.getElementById("prompt").value.trim();
+      if (!prompt) return alert("Please enter a prompt!");
+
+      document.getElementById("loader").style.display = "block";
+      document.getElementById("output").innerHTML = "";
+
+      const res = await fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+
+      const files = await res.json();
+      document.getElementById("loader").style.display = "none";
+
+      const output = document.getElementById("output");
+      for (const [filename, content] of Object.entries(files)) {
+        output.innerHTML += `
+          <div class="file-block">
+            <h3>📄 ${filename}</h3>
+            <pre>${escapeHtml(content)}</pre>
+          </div>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+  </script>
+</body>
+</html>
