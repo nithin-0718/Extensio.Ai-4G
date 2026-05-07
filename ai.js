@@ -6,13 +6,15 @@ async function generateExtension(prompt) {
     const response = await axios.post(
       "https://api.groq.com/openai/v1/chat/completions",
       {
-        model: "mixtral-8x7b-32768",
+        model: "llama-3.3-70b-versatile",
+        response_format: { type: "json_object" },
         messages: [
           {
             role: "user",
             content: `Create a Chrome extension.
 
-Return ONLY JSON:
+Return ONLY a valid JSON object. All string values must be properly escaped (e.g. use \\n for newlines). Do not use unescaped newlines in strings.
+IMPORTANT: The manifest.json MUST use Manifest V3 format (include "manifest_version": 3). DO NOT include any references to icons (e.g., "icons" key or "default_icon" in "action") because we cannot generate image files.
 {
   "manifest.json": "...",
   "content.js": "...",
