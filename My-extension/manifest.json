@@ -1,9 +1,0 @@
-{
-  "manifest_version": 3,
-  "name": "Color Changer",
-  "version": "1.0",
-  "permissions": ["scripting", "activeTab"],
-  "action": {
-    "default_popup": "popup.html"
-  }
-}
