@@ -1,20 +1,22 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chrome Extension Generator</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>AI Extension Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236366f1'/%3E%3Ctext x='50' y='58' font-size='60' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif'%3E✧%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-color: #030014;
-      --card-bg: rgba(255, 255, 255, 0.03);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --primary: #6366f1;
-      --primary-hover: #818cf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg-color: #05070f;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.1);
+      --primary: #7c5cff;
+      --success: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * {
@@ -23,241 +25,307 @@
       padding: 0;
     }
 
+    html,
+    body {
+      min-height: 100%;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.2), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.15), transparent 28%),
+        var(--bg-color);
+      color: var(--text);
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 20px;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    body::before,
-    body::after {
-      content: '';
-      position: absolute;
-      width: 600px;
-      height: 600px;
-      border-radius: 50%;
-      filter: blur(120px);
-      z-index: -1;
-      opacity: 0.15;
-      animation: float 10s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    body::before {
-      top: -100px;
-      left: max(calc(50% - 600px), -100px);
-      background: #6366f1;
-    }
-
-    body::after {
-      bottom: -100px;
-      right: max(calc(50% - 600px), -100px);
-      background: #ec4899;
-      animation-delay: -5s;
-    }
-
-    @keyframes float {
-      0% {
-        transform: translateY(0px) scale(1);
-      }
-
-      100% {
-        transform: translateY(30px) scale(1.1);
-      }
+      justify-content: center;
+      padding: 24px;
     }
 
     #root {
       width: 100%;
-      max-width: 800px;
+      max-width: 1080px;
+    }
+
+    .app-shell {
       display: flex;
       flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      z-index: 1;
+      gap: 20px;
+      padding: 22px 26px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 80px -50px rgba(0, 0, 0, 0.6);
     }
 
-    .generator-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 20px;
-      padding: 40px;
-      width: 100%;
-      max-width: 650px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
-    @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .brand-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #818cf8, #34d399);
+      box-shadow: 0 20px 40px -25px rgba(99, 102, 241, 0.7);
+      font-size: 1.35rem;
+      color: white;
     }
 
-    .header-section {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .title {
-      font-size: 2.2rem;
+    .brand-text h1 {
+      font-size: 1.5rem;
       font-weight: 700;
-      margin-bottom: 12px;
-      background: linear-gradient(to right, #818cf8, #c084fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: inline-block;
     }
 
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-      font-weight: 400;
+    .brand-text p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
     }
 
-    .input-wrapper {
-      position: relative;
-      margin-bottom: 24px;
+    .nav-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .content-area {
+      display: grid;
+      grid-template-columns: 1.5fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px;
+      backdrop-filter: blur(20px);
+    }
+
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chat-window {
+      min-height: 310px;
+      max-height: 560px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chat-bubble {
+      max-width: 92%;
+      padding: 18px 20px;
+      border-radius: 20px;
+      line-height: 1.65;
+      font-size: 0.98rem;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      border-bottom-right-radius: 6px;
+    }
+
+    .chat-bubble.assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border-bottom-left-radius: 6px;
+    }
+
+    .prompt-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     textarea {
       width: 100%;
-      height: 140px;
-      padding: 20px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(0, 0, 0, 0.2);
-      color: var(--text-main);
-      font-size: 1.05rem;
-      font-family: inherit;
+      min-height: 150px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.24);
+      color: var(--text);
+      border-radius: 18px;
       resize: vertical;
-      min-height: 100px;
-      transition: all 0.3s ease;
-      line-height: 1.5;
+      font-size: 1rem;
+      line-height: 1.7;
+      font-family: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     textarea:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-      background: rgba(0, 0, 0, 0.3);
+      border-color: rgba(99, 102, 241, 0.7);
+      box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.12);
     }
 
     textarea::placeholder {
-      color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .generate-btn,
+    .download-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 16px 22px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
 
     .generate-btn {
       width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 12px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: white;
       background: linear-gradient(135deg, var(--primary), #4f46e5);
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 10px 20px -10px var(--primary);
+      color: white;
+      box-shadow: 0 16px 30px -16px rgba(99, 102, 241, 0.7);
     }
 
-    .generate-btn:hover {
+    .generate-btn:hover,
+    .download-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 15px 25px -10px var(--primary);
-      filter: brightness(1.1);
+      box-shadow: 0 20px 36px -18px rgba(99, 102, 241, 0.7);
     }
 
-    .generate-btn:active {
-      transform: translateY(0);
-    }
-
-    .generate-btn:disabled {
+    .generate-btn:disabled,
+    .download-btn:disabled {
       opacity: 0.7;
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
     }
 
-
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      border-top-color: #fff;
-      animation: spin 1s ease-in-out infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
     .download-btn {
-      margin-top: 10px;
-      padding: 12px 24px;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: white;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
       width: 100%;
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+      box-shadow: 0 16px 30px -16px rgba(16, 185, 129, 0.7);
     }
 
-    .download-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 15px 25px -5px rgba(16, 185, 129, 0.5);
+    .info-box {
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 22px;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.03);
     }
 
-    .download-btn:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
+    .info-box h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
     }
 
+    .info-box p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .smaller-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
 
     .results-container {
-      width: 100%;
-      margin-top: 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
+      display: grid;
+      gap: 20px;
+      padding-bottom: 4px;
     }
 
     .file-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
+      border-radius: 22px;
       overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.5);
       animation: fadeIn 0.5s ease-out forwards;
       opacity: 0;
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .file-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .file-title {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .file-content {
+      padding: 22px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.32);
+      margin: 0;
+    }
+
+    .error-message {
+      border-radius: 22px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.08);
+      color: #fecdd3;
+      padding: 18px 22px;
+      font-size: 0.98rem;
     }
 
     @keyframes fadeIn {
@@ -272,55 +340,15 @@
       }
     }
 
-    .file-header {
-      padding: 16px 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
+    @media (max-width: 920px) {
+      .content-area {
+        grid-template-columns: 1fr;
+      }
 
-    .file-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .file-icon {
-      color: var(--primary-hover);
-    }
-
-    .file-content {
-      padding: 24px;
-      overflow-x: auto;
-      font-size: 0.9rem;
-      line-height: 1.6;
-      font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-      color: #a5b4fc;
-      margin: 0;
-      background: rgba(0, 0, 0, 0.4);
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.2);
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
     }
   </style>
 
@@ -336,24 +364,33 @@
     const { useState } = React;
 
     function App() {
-      const [prompt, setPrompt] = useState("");
+      const [prompt, setPrompt] = useState('');
       const [loading, setLoading] = useState(false);
       const [downloading, setDownloading] = useState(false);
       const [files, setFiles] = useState(null);
       const [error, setError] = useState(null);
+      const [messages, setMessages] = useState([
+        {
+          role: 'assistant',
+          text: 'Hello! Tell me what Chrome extension you want to build.'
+        }
+      ]);
 
       const handleDownload = async () => {
         if (!files) return;
         setDownloading(true);
+
         try {
-          const res = await fetch("/download", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
+          const res = await fetch('/download', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(files)
           });
-          
-          if (!res.ok) throw new Error("Failed to generate zip file");
-          
+
+          if (!res.ok) {
+            throw new Error('Failed to generate zip file.');
+          }
+
           const blob = await res.blob();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -365,122 +402,145 @@
           window.URL.revokeObjectURL(url);
           document.body.removeChild(a);
         } catch (err) {
-          alert("Error downloading zip: " + err.message);
+          alert('Error downloading zip: ' + err.message);
         } finally {
           setDownloading(false);
         }
       };
 
       const handleGenerate = async () => {
-        if (!prompt.trim()) {
-          alert("Please enter a prompt!");
+        const trimmed = prompt.trim();
+        if (!trimmed) {
+          alert('Please enter a prompt!');
           return;
         }
 
         setLoading(true);
         setError(null);
         setFiles(null);
+        setMessages(prev => [...prev, { role: 'user', text: trimmed }]);
 
         try {
-          const res = await fetch("/generate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: prompt.trim() })
+          const res = await fetch('/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: trimmed })
           });
 
           if (!res.ok) {
-            throw new Error(`Server returned error: ${res.status}`);
+            const message = await res.text();
+            throw new Error(message || `Server returned ${res.status}`);
           }
 
           const data = await res.json();
           setFiles(data);
+          setMessages(prev => [...prev, { role: 'assistant', text: 'Extension generated successfully. Download the ZIP below and load it as an unpacked Chrome extension in Chrome.' }]);
         } catch (err) {
-          setError(err.message || "Failed to generate extension.");
+          setError(err.message || 'Failed to generate extension.');
+          setMessages(prev => [...prev, { role: 'assistant', text: 'Oops! Something went wrong while generating your extension.' }]);
         } finally {
           setLoading(false);
         }
       };
 
       return (
-        <React.Fragment>
-          <div className="generator-card">
-            <div className="header-section">
-              <h1 className="title">✧ Extension Generator</h1>
-              <p className="subtitle">Describe your Chrome extension and AI will build it instantly.</p>
-            </div>
-
-            <div className="input-wrapper">
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="e.g. Make a dark mode toggle extension that injects CSS into the active tab..."
-                disabled={loading}
-              />
-            </div>
-
-            <button
-              className="generate-btn"
-              onClick={handleGenerate}
-              disabled={loading}
-            >
-              {loading ? (
-                <React.Fragment>
-                  <div className="spinner"></div>
-                  Generating Magic...
-                </React.Fragment>
-              ) : (
-                <React.Fragment>
-                  ⚡ Generate Extension
-                </React.Fragment>
-              )}
-            </button>
-
-            {error && (
-              <div style={{ color: '#ef4444', marginTop: '16px', textShadow: '0 0 10px rgba(239,68,68,0.5)', textAlign: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '12px', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '8px' }}>
-                ⚠️ {error}
+        <div className="app-shell">
+          <header className="topbar">
+            <div className="brand">
+              <div className="brand-icon">🧩</div>
+              <div className="brand-text">
+                <h1>AI Extension Studio</h1>
+                <p>Build Chrome extensions with a chat-like prompt experience.</p>
               </div>
-            )}
-          </div>
+            </div>
+
+            <div className="nav-links">
+              <a className="nav-link active" href="#">Chat</a>
+              <a className="nav-link" href="#install">Install</a>
+              <a className="nav-link" href="#tips">Tips</a>
+            </div>
+          </header>
+
+          <main className="content-area">
+            <section className="panel chat-panel">
+              <div className="chat-window">
+                {messages.map((message, index) => (
+                  <div key={`msg-${index}`} className={`chat-bubble ${message.role}`}>
+                    {message.text}
+                  </div>
+                ))}
+              </div>
+
+              <div className="prompt-area">
+                <textarea
+                  value={prompt}
+                  onChange={e => setPrompt(e.target.value)}
+                  placeholder="e.g. Create a popup extension that toggles dark mode on the active page."
+                  disabled={loading}
+                />
+
+                <button className="generate-btn" onClick={handleGenerate} disabled={loading}>
+                  {loading ? (
+                    <>
+                      <div className="spinner"></div>
+                      Generating extension...
+                    </>
+                  ) : (
+                    'Generate extension'
+                  )}
+                </button>
+
+                <p className="smaller-note">After generation, download the ZIP and load the extracted folder as an unpacked extension in Chrome.</p>
+              </div>
+            </section>
+
+            <aside className="panel">
+              <div className="info-box" id="tips">
+                <h2>ChatGPT-style interface</h2>
+                <p>Type your extension idea and the AI will return a ready-to-download Chrome extension package.</p>
+              </div>
+
+              <div className="info-box" id="install">
+                <h2>Ready to install</h2>
+                <p>Download the ZIP, extract it, open chrome://extensions, enable Developer mode, then load the folder.</p>
+              </div>
+
+              <div className="info-box">
+                <h2>Need help?</h2>
+                <p>If AI fails, check the server console logs and retry with a clearer prompt.</p>
+              </div>
+            </aside>
+          </main>
+
+          {error && <div className="error-message">⚠️ {error}</div>}
 
           {files && Object.keys(files).length > 0 && (
             <div className="results-container">
-              <button
-                className="download-btn"
-                onClick={handleDownload}
-                disabled={downloading}
-              >
+              <button className="download-btn" onClick={handleDownload} disabled={downloading}>
                 {downloading ? (
-                  <React.Fragment>
+                  <>
                     <div className="spinner"></div>
-                    Zipping...
-                  </React.Fragment>
+                    Creating ZIP...
+                  </>
                 ) : (
-                  <React.Fragment>
-                    📥 Download Extension (.zip)
-                  </React.Fragment>
+                  'Download extension (.zip)'
                 )}
               </button>
 
               {Object.entries(files).map(([filename, content], index) => (
-                <div
-                  key={filename}
-                  className="file-card"
-                  style={{ animationDelay: `${index * 0.15}s` }}
-                >
+                <div key={filename} className="file-card" style={{ animationDelay: `${index * 0.1}s` }}>
                   <div className="file-header">
                     <div className="file-title">
                       <span className="file-icon">📄</span>
                       {filename}
                     </div>
                   </div>
-                  <pre className="file-content">
-                    {typeof content === 'string' ? content : JSON.stringify(content, null, 2)}
-                  </pre>
+                  <pre className="file-content">{typeof content === 'string' ? content : JSON.stringify(content, null, 2)}</pre>
                 </div>
               ))}
             </div>
           )}
-        </React.Fragment>
+        </div>
       );
     }
 
