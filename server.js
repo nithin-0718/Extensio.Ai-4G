@@ -1,121 +1,120 @@
 require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const path = require("path");
-const os = require("os");
-const fs = require("fs-extra");
-const archiver = require("archiver");
-const { v4: uuidv4 } = require("uuid");
-const generateExtension = require("./ai");
 
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-app.use(express.static("public"));
-
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "frontend", "index.html"));
-});
-
-app.post("/generate", async (req, res) => {
+async function generateExtension(prompt) {
   try {
-
-    const { prompt } = req.body;
-
-    if (!prompt) {
-      return res.status(400).json({
-        error: "Prompt required"
-      });
+    if (!process.env.OPENROUTER_API_KEY) {
+      throw new Error(
+        "Missing OPENROUTER_API_KEY in .env"
+      );
     }
 
-    console.log("PROMPT:", prompt);
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
 
-    const files = await generateExtension(prompt);
+        headers: {
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          "Content-Type": "application/json",
+        },
 
-    console.log("FILES:", files);
+        body: JSON.stringify({
+          model: "meta-llama/llama-3.1-70b-instruct",
 
-    res.json(files);
+          messages: [
+            {
+              role: "system",
+
+              content: `
+You are a Chrome extension generator.
+
+Return ONLY valid JSON.
+
+Do NOT return markdown.
+Do NOT return explanations.
+Do NOT write anything outside JSON.
+
+Use ONLY Manifest Version 3.
+
+Always use:
+- action
+`,
+            },
+
+            {
+              role: "user",
+
+              content: `
+Create a complete Chrome extension.
+
+User request:
+${prompt}
+
+Return ONLY JSON in this format:
+
+{
+  "manifest.json": "...",
+  "popup.html": "...",
+  "popup.js": "...",
+  "content.js": "..."
+}
+`,
+            },
+          ],
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    console.log("AI RESPONSE:");
+    console.log(JSON.stringify(data, null, 2));
+
+    if (!data.choices || !data.choices[0]) {
+      throw new Error("No AI response received");
+    }
+
+    let text = data.choices[0].message.content;
+
+    // Remove markdown
+    text = text.replace(/```json/g, "");
+    text = text.replace(/```/g, "");
+
+    // Extract JSON
+    const jsonStart = text.indexOf("{");
+    const jsonEnd = text.lastIndexOf("}");
+
+    const cleanJson = text.substring(
+      jsonStart,
+      jsonEnd + 1
+    );
+
+    const files = JSON.parse(cleanJson);
+
+    return files;
 
   } catch (error) {
 
-    console.error("SERVER ERROR:");
+    console.error("AI ERROR:");
     console.error(error);
 
-    res.status(500).json({
-      error: error.toString()
-    });
+    return {
+      "manifest.json": `{
+  "manifest_version": 3,
+  "name": "AI Failed",
+  "version": "1.0",
+  "action": {
+    "default_popup": "popup.html"
   }
-});
+}`,
 
-app.post("/download", async (req, res) => {
-  try {
-    const files = req.body;
+      "popup.html": "<h1>API Error</h1>",
 
-    if (!files || Object.keys(files).length === 0) {
-      return res.status(400).json({
-        error: "No files provided"
-      });
-    }
+      "popup.js": "console.log('API Error');",
 
-    const tmpDir = path.join(os.tmpdir(), `ext-${uuidv4()}`);
-
-    await fs.ensureDir(tmpDir);
-
-    for (const [filename, content] of Object.entries(files)) {
-
-      const filePath = path.join(tmpDir, filename);
-
-      const fileContent =
-        typeof content === "string"
-          ? content
-          : JSON.stringify(content, null, 2);
-
-      if (!filePath.startsWith(tmpDir)) continue;
-
-      await fs.writeFile(filePath, fileContent);
-    }
-
-    res.attachment("extension.zip");
-
-    const archive = archiver("zip", {
-      zlib: { level: 9 }
-    });
-
-    archive.on("error", (err) => {
-      console.error("Archiver error:", err);
-
-      if (!res.headersSent) {
-        res.status(500).end();
-      }
-    });
-
-    archive.pipe(res);
-
-    archive.directory(tmpDir, false);
-
-    archive.on("end", async () => {
-      try {
-        await fs.remove(tmpDir);
-      } catch (err) {
-        console.error("Cleanup error:", err);
-      }
-    });
-
-    await archive.finalize();
-
-  } catch (error) {
-
-    console.error("Download Error:", error);
-
-    if (!res.headersSent) {
-      res.status(500).json({
-        error: "Failed to generate zip file"
-      });
-    }
+      "content.js": "// AI failed"
+    };
   }
-});
+}
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000 🚀");
-});
+module.exports = generateExtension;
