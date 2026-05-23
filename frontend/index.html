@@ -1,552 +1,1150 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Extension Studio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236366f1'/%3E%3Ctext x='50' y='58' font-size='60' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif'%3E✧%3C/text%3E%3C/svg%3E" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-color: #05070f;
-      --surface: rgba(255, 255, 255, 0.06);
-      --surface-strong: rgba(255, 255, 255, 0.12);
-      --border: rgba(255, 255, 255, 0.1);
-      --primary: #7c5cff;
-      --success: #34d399;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8">
 
-    html,
-    body {
-      min-height: 100%;
-    }
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.2), transparent 28%),
-        radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.15), transparent 28%),
-        var(--bg-color);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 24px;
-    }
+<title>AI Extension Generator</title>
 
-    #root {
-      width: 100%;
-      max-width: 1080px;
-    }
+<link
+href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+rel="stylesheet"
+/>
 
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+<style>
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      padding: 22px 26px;
-      border-radius: 26px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 80px -50px rgba(0, 0, 0, 0.6);
-    }
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
+body{
+font-family:'Inter',sans-serif;
+background:#f5f7fb;
+color:#111827;
+display:flex;
+height:100vh;
+overflow:hidden;
+}
 
-    .brand-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #818cf8, #34d399);
-      box-shadow: 0 20px 40px -25px rgba(99, 102, 241, 0.7);
-      font-size: 1.35rem;
-      color: white;
-    }
+/* SIDEBAR */
 
-    .brand-text h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
+.sidebar{
+width:280px;
+background:white;
+border-right:1px solid #e5e7eb;
+padding:20px;
+overflow-y:auto;
+}
 
-    .brand-text p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
+.top-bar{
+display:flex;
+justify-content:flex-end;
+align-items:center;
+margin-bottom:20px;
+}
 
-    .nav-links {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+.login-top-btn{
+padding:10px 18px;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+font-weight:600;
+}
 
-    .nav-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.95rem;
-      transition: all 0.2s ease;
-    }
+.sidebar h2{
+font-size:1.4rem;
+margin-bottom:20px;
+}
 
-    .nav-link.active,
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text);
-    }
+.new-chat{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#2563eb;
+color:white;
+font-weight:600;
+cursor:pointer;
+margin-bottom:20px;
+}
 
-    .content-area {
-      display: grid;
-      grid-template-columns: 1.5fr 0.95fr;
-      gap: 24px;
-      align-items: start;
-    }
+.search{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:1px solid #d1d5db;
+outline:none;
+margin-bottom:20px;
+}
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 26px;
-      backdrop-filter: blur(20px);
-    }
+/* HISTORY */
 
-    .chat-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+.history-item{
+padding:12px;
+border-radius:10px;
+background:#f3f4f6;
+margin-bottom:10px;
+cursor:pointer;
+transition:0.2s;
+}
 
-    .chat-window {
-      min-height: 310px;
-      max-height: 560px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 18px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
+.history-item:hover{
+background:#e5e7eb;
+}
 
-    .chat-bubble {
-      max-width: 92%;
-      padding: 18px 20px;
-      border-radius: 20px;
-      line-height: 1.65;
-      font-size: 0.98rem;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
+.history-top{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:10px;
+}
 
-    .chat-bubble.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      color: white;
-      border-bottom-right-radius: 6px;
-    }
+.history-title{
+font-size:14px;
+font-weight:500;
+margin-bottom:4px;
+text-transform:lowercase;
+flex:1;
+}
 
-    .chat-bubble.assistant {
-      align-self: flex-start;
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      border-bottom-left-radius: 6px;
-    }
+.history-date{
+font-size:12px;
+color:#6b7280;
+}
 
-    .prompt-area {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+/* MENU */
 
-    textarea {
-      width: 100%;
-      min-height: 150px;
-      padding: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(0, 0, 0, 0.24);
-      color: var(--text);
-      border-radius: 18px;
-      resize: vertical;
-      font-size: 1rem;
-      line-height: 1.7;
-      font-family: inherit;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
+.menu-container{
+position:relative;
+}
 
-    textarea:focus {
-      outline: none;
-      border-color: rgba(99, 102, 241, 0.7);
-      box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.12);
-    }
+.menu-btn{
+border:none;
+background:none;
+font-size:18px;
+cursor:pointer;
+padding:4px 8px;
+border-radius:6px;
+color:#6b7280;
+}
 
-    textarea::placeholder {
-      color: rgba(255, 255, 255, 0.45);
-    }
+.menu-btn:hover{
+background:#d1d5db;
+}
 
-    .generate-btn,
-    .download-btn {
-      border: none;
-      border-radius: 16px;
-      padding: 16px 22px;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
+.dropdown-menu{
+position:absolute;
+top:30px;
+right:0;
+background:white;
+border:1px solid #e5e7eb;
+border-radius:10px;
+overflow:hidden;
+display:none;
+min-width:140px;
+z-index:100;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
 
-    .generate-btn {
-      width: 100%;
-      background: linear-gradient(135deg, var(--primary), #4f46e5);
-      color: white;
-      box-shadow: 0 16px 30px -16px rgba(99, 102, 241, 0.7);
-    }
+.dropdown-menu div{
+padding:12px 14px;
+cursor:pointer;
+font-size:14px;
+transition:0.2s;
+}
 
-    .generate-btn:hover,
-    .download-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 20px 36px -18px rgba(99, 102, 241, 0.7);
-    }
+.dropdown-menu div:hover{
+background:#f3f4f6;
+}
 
-    .generate-btn:disabled,
-    .download-btn:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
+/* MAIN */
 
-    .download-btn {
-      width: 100%;
-      background: linear-gradient(135deg, var(--success), #059669);
-      color: white;
-      box-shadow: 0 16px 30px -16px rgba(16, 185, 129, 0.7);
-    }
+.main{
+flex:1;
+padding:40px;
+overflow-y:auto;
+}
 
-    .info-box {
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 22px;
-      margin-bottom: 18px;
-      background: rgba(255, 255, 255, 0.03);
-    }
+.hero{
+margin-bottom:35px;
+}
 
-    .info-box h2 {
-      font-size: 1.05rem;
-      margin-bottom: 12px;
-    }
+.hero h1{
+font-size:2.5rem;
+margin-bottom:10px;
+}
 
-    .info-box p {
-      color: var(--muted);
-      line-height: 1.7;
-      font-size: 0.95rem;
-    }
+.hero p{
+color:#6b7280;
+}
 
-    .smaller-note {
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.7;
-    }
+/* CARD */
 
-    .results-container {
-      display: grid;
-      gap: 20px;
-      padding-bottom: 4px;
-    }
+.card{
+background:white;
+padding:30px;
+border-radius:18px;
+border:1px solid #e5e7eb;
+}
 
-    .file-card {
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.03);
-      box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.5);
-      animation: fadeIn 0.5s ease-out forwards;
-      opacity: 0;
-    }
+textarea{
+width:100%;
+height:220px;
+padding:18px;
+border-radius:12px;
+border:1px solid #d1d5db;
+outline:none;
+resize:vertical;
+font-size:15px;
+margin-bottom:20px;
+}
 
-    .file-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 22px;
-      background: rgba(255, 255, 255, 0.04);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
+/* BUTTONS */
 
-    .file-title {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
+.buttons{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+}
 
-    .file-content {
-      padding: 22px;
-      overflow-x: auto;
-      font-size: 0.9rem;
-      line-height: 1.65;
-      font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-      color: #cbd5e1;
-      background: rgba(0, 0, 0, 0.32);
-      margin: 0;
-    }
+.generate-btn,
+.download-btn{
+padding:15px 22px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:600;
+}
 
-    .error-message {
-      border-radius: 22px;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      background: rgba(239, 68, 68, 0.08);
-      color: #fecdd3;
-      padding: 18px 22px;
-      font-size: 0.98rem;
-    }
+.generate-btn{
+background:#2563eb;
+color:white;
+}
 
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
+.download-btn{
+background:#059669;
+color:white;
+display:none;
+}
 
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+/* STATUS */
 
-    @media (max-width: 920px) {
-      .content-area {
-        grid-template-columns: 1fr;
-      }
+.status{
+margin-top:20px;
+padding:14px;
+border-radius:10px;
+display:none;
+}
 
-      .topbar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-    }
-  </style>
+.success{
+background:#dcfce7;
+color:#166534;
+}
 
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+.error{
+background:#fee2e2;
+color:#991b1b;
+}
+
+.loading{
+background:#dbeafe;
+color:#1d4ed8;
+}
+
+/* RESULTS */
+
+.results{
+margin-top:30px;
+display:grid;
+gap:20px;
+}
+
+.file-card{
+background:white;
+border-radius:16px;
+border:1px solid #e5e7eb;
+overflow:hidden;
+}
+
+.file-header{
+padding:15px 20px;
+background:#f9fafb;
+font-weight:600;
+border-bottom:1px solid #e5e7eb;
+}
+
+.file-content{
+padding:20px;
+background:#111827;
+color:#c4b5fd;
+overflow-x:auto;
+white-space:pre-wrap;
+font-family:monospace;
+}
+
+/* AUTH */
+
+.auth-modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+
+display:none;
+
+justify-content:center;
+align-items:center;
+
+z-index:1000;
+}
+
+.auth-box{
+width:350px;
+background:white;
+padding:30px;
+border-radius:18px;
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.auth-box h2{
+text-align:center;
+margin-bottom:10px;
+}
+
+.auth-box input{
+padding:14px;
+border:1px solid #d1d5db;
+border-radius:10px;
+outline:none;
+}
+
+.auth-btn{
+padding:14px;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:white;
+font-weight:600;
+cursor:pointer;
+}
+
+.switch-text{
+text-align:center;
+font-size:14px;
+color:#6b7280;
+}
+
+.switch-text span{
+color:#2563eb;
+cursor:pointer;
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+body{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+height:auto;
+border-right:none;
+border-bottom:1px solid #e5e7eb;
+}
+
+.main{
+padding:20px;
+}
+
+.hero h1{
+font-size:2rem;
+}
+
+}
+
+</style>
+
 </head>
 
 <body>
-  <div id="root"></div>
 
-  <script type="text/babel">
-    const { useState } = React;
+<!-- LOGIN -->
 
-    function App() {
-      const [prompt, setPrompt] = useState('');
-      const [loading, setLoading] = useState(false);
-      const [downloading, setDownloading] = useState(false);
-      const [files, setFiles] = useState(null);
-      const [error, setError] = useState(null);
-      const [messages, setMessages] = useState([
-        {
-          role: 'assistant',
-          text: 'Hello! Tell me what Chrome extension you want to build.'
-        }
-      ]);
+<div class="auth-modal" id="authModal">
 
-      const handleDownload = async () => {
-        if (!files) return;
-        setDownloading(true);
+<div class="auth-box">
 
-        try {
-          const res = await fetch('/download', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(files)
-          });
+<h2 id="authTitle">Login</h2>
 
-          if (!res.ok) {
-            throw new Error('Failed to generate zip file.');
-          }
+<input
+type="text"
+id="email"
+placeholder="Email or Username"
+/>
 
-          const blob = await res.blob();
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.style.display = 'none';
-          a.href = url;
-          a.download = 'extension.zip';
-          document.body.appendChild(a);
-          a.click();
-          window.URL.revokeObjectURL(url);
-          document.body.removeChild(a);
-        } catch (err) {
-          alert('Error downloading zip: ' + err.message);
-        } finally {
-          setDownloading(false);
-        }
-      };
+<input
+type="password"
+id="password"
+placeholder="Password"
+/>
 
-      const handleGenerate = async () => {
-        const trimmed = prompt.trim();
-        if (!trimmed) {
-          alert('Please enter a prompt!');
-          return;
-        }
+<button
+class="auth-btn"
+onclick="loginUser()"
+>
+Login
+</button>
 
-        setLoading(true);
-        setError(null);
-        setFiles(null);
-        setMessages(prev => [...prev, { role: 'user', text: trimmed }]);
+<p class="switch-text">
 
-        try {
-          const res = await fetch('/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: trimmed })
-          });
+Don't have an account?
 
-          if (!res.ok) {
-            const message = await res.text();
-            throw new Error(message || `Server returned ${res.status}`);
-          }
+<span onclick="showSignup()">
+Sign Up
+</span>
 
-          const data = await res.json();
-          setFiles(data);
-          setMessages(prev => [...prev, { role: 'assistant', text: 'Extension generated successfully. Download the ZIP below and load it as an unpacked Chrome extension in Chrome.' }]);
-        } catch (err) {
-          setError(err.message || 'Failed to generate extension.');
-          setMessages(prev => [...prev, { role: 'assistant', text: 'Oops! Something went wrong while generating your extension.' }]);
-        } finally {
-          setLoading(false);
-        }
-      };
+</p>
 
-      return (
-        <div className="app-shell">
-          <header className="topbar">
-            <div className="brand">
-              <div className="brand-icon">🧩</div>
-              <div className="brand-text">
-                <h1>AI Extension Studio</h1>
-                <p>Build Chrome extensions with a chat-like prompt experience.</p>
-              </div>
-            </div>
+</div>
 
-            <div className="nav-links">
-              <a className="nav-link active" href="#">Chat</a>
-              <a className="nav-link" href="#install">Install</a>
-              <a className="nav-link" href="#tips">Tips</a>
-            </div>
-          </header>
+</div>
 
-          <main className="content-area">
-            <section className="panel chat-panel">
-              <div className="chat-window">
-                {messages.map((message, index) => (
-                  <div key={`msg-${index}`} className={`chat-bubble ${message.role}`}>
-                    {message.text}
-                  </div>
-                ))}
-              </div>
+<!-- SIDEBAR -->
 
-              <div className="prompt-area">
-                <textarea
-                  value={prompt}
-                  onChange={e => setPrompt(e.target.value)}
-                  placeholder="e.g. Create a popup extension that toggles dark mode on the active page."
-                  disabled={loading}
-                />
+<div class="sidebar">
 
-                <button className="generate-btn" onClick={handleGenerate} disabled={loading}>
-                  {loading ? (
-                    <>
-                      <div className="spinner"></div>
-                      Generating extension...
-                    </>
-                  ) : (
-                    'Generate extension'
-                  )}
-                </button>
+<div class="top-bar">
 
-                <p className="smaller-note">After generation, download the ZIP and load the extracted folder as an unpacked extension in Chrome.</p>
-              </div>
-            </section>
+<button
+class="login-top-btn"
+onclick="openAuth()"
+>
+Login
+</button>
 
-            <aside className="panel">
-              <div className="info-box" id="tips">
-                <h2>ChatGPT-style interface</h2>
-                <p>Type your extension idea and the AI will return a ready-to-download Chrome extension package.</p>
-              </div>
+</div>
 
-              <div className="info-box" id="install">
-                <h2>Ready to install</h2>
-                <p>Download the ZIP, extract it, open chrome://extensions, enable Developer mode, then load the folder.</p>
-              </div>
+<h2>Extension AI</h2>
 
-              <div className="info-box">
-                <h2>Need help?</h2>
-                <p>If AI fails, check the server console logs and retry with a clearer prompt.</p>
-              </div>
-            </aside>
-          </main>
+<button
+class="new-chat"
+onclick="newChat()"
+>
++ New Chat
+</button>
 
-          {error && <div className="error-message">⚠️ {error}</div>}
+<input
+class="search"
+id="search"
+placeholder="Search chats..."
+oninput="filterChats()"
+/>
 
-          {files && Object.keys(files).length > 0 && (
-            <div className="results-container">
-              <button className="download-btn" onClick={handleDownload} disabled={downloading}>
-                {downloading ? (
-                  <>
-                    <div className="spinner"></div>
-                    Creating ZIP...
-                  </>
-                ) : (
-                  'Download extension (.zip)'
-                )}
-              </button>
+<div id="history"></div>
 
-              {Object.entries(files).map(([filename, content], index) => (
-                <div key={filename} className="file-card" style={{ animationDelay: `${index * 0.1}s` }}>
-                  <div className="file-header">
-                    <div className="file-title">
-                      <span className="file-icon">📄</span>
-                      {filename}
-                    </div>
-                  </div>
-                  <pre className="file-content">{typeof content === 'string' ? content : JSON.stringify(content, null, 2)}</pre>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      );
-    }
+</div>
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-  </script>
+<!-- MAIN -->
+
+<div class="main">
+
+<div class="hero">
+
+<h1>AI Extension Generator</h1>
+
+<p>
+Generate Chrome extensions using AI
+</p>
+
+</div>
+
+<div class="card">
+
+<textarea
+id="prompt"
+placeholder="Describe your extension..."
+></textarea>
+
+<div class="buttons">
+
+<button
+class="generate-btn"
+onclick="generateExtension()"
+>
+Generate Extension
+</button>
+
+<button
+class="download-btn"
+id="downloadBtn"
+onclick="downloadZip()"
+>
+Download ZIP
+</button>
+
+</div>
+
+<div
+id="status"
+class="status"
+></div>
+
+</div>
+
+<div
+class="results"
+id="results"
+></div>
+
+</div>
+
+<script>
+
+/* AUTH */
+
+function openAuth(){
+
+document.getElementById("authModal")
+.style.display = "flex";
+
+}
+
+function closeAuth(){
+
+document.getElementById("authModal")
+.style.display = "none";
+
+}
+
+function showSignup(){
+
+document.getElementById("authTitle")
+.innerText = "Sign Up";
+
+document.querySelector(".auth-btn")
+.innerText = "Create Account";
+
+document.querySelector(".switch-text")
+.innerHTML = `
+Already have an account?
+<span onclick="showLogin()">
+Login
+</span>
+`;
+
+}
+
+function showLogin(){
+
+document.getElementById("authTitle")
+.innerText = "Login";
+
+document.querySelector(".auth-btn")
+.innerText = "Login";
+
+document.querySelector(".switch-text")
+.innerHTML = `
+Don't have an account?
+<span onclick="showSignup()">
+Sign Up
+</span>
+`;
+
+}
+
+function loginUser(){
+
+const email =
+document.getElementById("email").value;
+
+const password =
+document.getElementById("password").value;
+
+if(!email || !password){
+
+alert("Please fill all fields");
+
+return;
+
+}
+
+alert("Login Successful");
+
+closeAuth();
+
+}
+
+/* MAIN */
+
+let generatedFiles = null;
+
+let historyData =
+JSON.parse(
+localStorage.getItem("extensionHistory")
+) || [];
+
+function setStatus(message,type){
+
+const status =
+document.getElementById("status");
+
+status.style.display = "block";
+
+status.className =
+`status ${type}`;
+
+status.innerText = message;
+
+}
+
+async function generateExtension(){
+
+const prompt =
+document.getElementById("prompt")
+.value
+.trim();
+
+if(!prompt){
+
+setStatus(
+"Please enter a prompt",
+"error"
+);
+
+return;
+
+}
+
+setStatus(
+"Generating extension...",
+"loading"
+);
+
+try{
+
+const res = await fetch(
+"http://localhost:5000/generate",
+{
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({prompt})
+
+}
+);
+
+const data = await res.json();
+
+generatedFiles = data;
+
+renderFiles(data);
+
+document.getElementById(
+"downloadBtn"
+).style.display = "block";
+
+setStatus(
+"Extension generated successfully",
+"success"
+);
+
+saveHistory(prompt,data);
+
+}catch(err){
+
+console.log(err);
+
+setStatus(
+"Generation failed",
+"error"
+);
+
+}
+
+}
+
+async function downloadZip(){
+
+if(!generatedFiles){
+
+setStatus(
+"No extension generated",
+"error"
+);
+
+return;
+
+}
+
+try{
+
+setStatus(
+"Preparing ZIP...",
+"loading"
+);
+
+const res = await fetch(
+"http://localhost:5000/download",
+{
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(generatedFiles)
+
+}
+);
+
+if(!res.ok){
+
+throw new Error("Download failed");
+
+}
+
+const blob = await res.blob();
+
+const url =
+window.URL.createObjectURL(blob);
+
+const link =
+document.createElement("a");
+
+link.href = url;
+
+link.download = "extension.zip";
+
+document.body.appendChild(link);
+
+link.click();
+
+link.remove();
+
+window.URL.revokeObjectURL(url);
+
+setStatus(
+"ZIP downloaded successfully",
+"success"
+);
+
+}catch(err){
+
+console.log(err);
+
+setStatus(
+"Download failed",
+"error"
+);
+
+}
+
+}
+
+function renderFiles(files){
+
+const results =
+document.getElementById("results");
+
+results.innerHTML = "";
+
+Object.entries(files).forEach(
+([filename,content])=>{
+
+const card =
+document.createElement("div");
+
+card.className = "file-card";
+
+card.innerHTML = `
+<div class="file-header">
+${filename}
+</div>
+
+<pre class="file-content">${escapeHtml(
+typeof content === "string"
+? content
+: JSON.stringify(content,null,2)
+)}</pre>
+`;
+
+results.appendChild(card);
+
+}
+);
+
+}
+
+function saveHistory(prompt,files){
+
+const item = {
+
+id:Date.now(),
+
+title:prompt
+.substring(0,40)
+.toLowerCase(),
+
+prompt,
+
+files,
+
+date:new Date().toLocaleString()
+
+};
+
+historyData.unshift(item);
+
+localStorage.setItem(
+"extensionHistory",
+JSON.stringify(historyData)
+);
+
+renderHistory();
+
+}
+
+function renderHistory(){
+
+const history =
+document.getElementById("history");
+
+history.innerHTML = "";
+
+historyData.forEach(chat=>{
+
+const div =
+document.createElement("div");
+
+div.className = "history-item";
+
+div.innerHTML = `
+
+<div class="history-top">
+
+<div class="history-title">
+${chat.title}
+</div>
+
+<div class="menu-container">
+
+<button
+type="button"
+class="menu-btn"
+>
+⋮
+</button>
+
+<div class="dropdown-menu">
+
+<div class="rename">
+Rename
+</div>
+
+<div class="delete">
+Delete
+</div>
+
+<div class="archive">
+Archive
+</div>
+
+<div class="pin">
+Pin Chat
+</div>
+
+<div class="share">
+Share
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="history-date">
+${chat.date}
+</div>
+`;
+
+div.addEventListener("click",(e)=>{
+
+if(
+e.target.closest(".menu-btn") ||
+e.target.closest(".dropdown-menu")
+){
+return;
+}
+
+loadHistory(chat.id);
+
+});
+
+const menuBtn =
+div.querySelector(".menu-btn");
+
+const dropdown =
+div.querySelector(".dropdown-menu");
+
+menuBtn.addEventListener("click",(e)=>{
+
+e.stopPropagation();
+
+document
+.querySelectorAll(".dropdown-menu")
+.forEach(menu=>{
+
+if(menu !== dropdown){
+
+menu.style.display = "none";
+
+}
+
+});
+
+dropdown.style.display =
+dropdown.style.display === "block"
+? "none"
+: "block";
+
+});
+
+dropdown
+.querySelector(".delete")
+.addEventListener("click",(e)=>{
+
+e.stopPropagation();
+
+deleteChat(chat.id);
+
+});
+
+dropdown
+.querySelector(".rename")
+.addEventListener("click",(e)=>{
+
+e.stopPropagation();
+
+renameChat(chat.id);
+
+});
+
+dropdown
+.querySelector(".archive")
+.addEventListener("click",(e)=>{
+
+e.stopPropagation();
+
+archiveChat(chat.id);
+
+});
+
+dropdown
+.querySelector(".pin")
+.addEventListener("click",(e)=>{
+
+e.stopPropagation();
+
+pinChat(chat.id);
+
+});
+
+dropdown
+.querySelector(".share")
+.addEventListener("click",(e)=>{
+
+e.stopPropagation();
+
+shareChat(chat.id);
+
+});
+
+history.appendChild(div);
+
+});
+
+}
+
+function deleteChat(id){
+
+historyData =
+historyData.filter(
+item=>item.id !== id
+);
+
+localStorage.setItem(
+"extensionHistory",
+JSON.stringify(historyData)
+);
+
+renderHistory();
+
+}
+
+function renameChat(id){
+
+const chat =
+historyData.find(
+item=>item.id === id
+);
+
+if(!chat) return;
+
+const newName =
+prompt("Rename chat:", chat.title);
+
+if(!newName) return;
+
+chat.title = newName;
+
+localStorage.setItem(
+"extensionHistory",
+JSON.stringify(historyData)
+);
+
+renderHistory();
+
+}
+
+function archiveChat(){
+
+alert("Archive feature coming soon");
+
+}
+
+function pinChat(){
+
+alert("Pin feature coming soon");
+
+}
+
+function shareChat(id){
+
+const chat =
+historyData.find(
+item=>item.id === id
+);
+
+navigator.clipboard
+.writeText(chat.prompt);
+
+alert("Prompt copied");
+
+}
+
+window.addEventListener("click",()=>{
+
+document
+.querySelectorAll(".dropdown-menu")
+.forEach(menu=>{
+
+menu.style.display = "none";
+
+});
+
+});
+
+function loadHistory(id){
+
+const chat =
+historyData.find(
+item=>item.id===id
+);
+
+if(!chat) return;
+
+document.getElementById("prompt")
+.value = chat.prompt;
+
+generatedFiles = chat.files;
+
+renderFiles(chat.files);
+
+document.getElementById(
+"downloadBtn"
+).style.display = "block";
+
+setStatus(
+"History loaded successfully",
+"success"
+);
+
+}
+
+function filterChats(){
+
+const query =
+document.getElementById("search")
+.value
+.toLowerCase();
+
+const items =
+document.querySelectorAll(
+".history-item"
+);
+
+items.forEach(item=>{
+
+item.style.display =
+item.innerText
+.toLowerCase()
+.includes(query)
+
+? "block"
+
+: "none";
+
+});
+
+}
+
+function newChat(){
+
+document.getElementById("prompt")
+.value = "";
+
+document.getElementById("results")
+.innerHTML = "";
+
+document.getElementById("status")
+.style.display = "none";
+
+document.getElementById("downloadBtn")
+.style.display = "none";
+
+}
+
+function escapeHtml(text){
+
+return text
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;");
+
+}
+
+renderHistory();
+
+</script>
+
 </body>
 
 </html>
