@@ -2,1149 +2,1644 @@
 <html lang="en">
 
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>AI Extension Generator</title>
-
-<link
-href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-rel="stylesheet"
-/>
-
-<style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
-body{
-font-family:'Inter',sans-serif;
-background:#f5f7fb;
-color:#111827;
-display:flex;
-height:100vh;
-overflow:hidden;
-}
-
-/* SIDEBAR */
-
-.sidebar{
-width:280px;
-background:white;
-border-right:1px solid #e5e7eb;
-padding:20px;
-overflow-y:auto;
-}
-
-.top-bar{
-display:flex;
-justify-content:flex-end;
-align-items:center;
-margin-bottom:20px;
-}
-
-.login-top-btn{
-padding:10px 18px;
-border:none;
-border-radius:10px;
-background:#2563eb;
-color:white;
-cursor:pointer;
-font-weight:600;
-}
-
-.sidebar h2{
-font-size:1.4rem;
-margin-bottom:20px;
-}
-
-.new-chat{
-width:100%;
-padding:14px;
-border:none;
-border-radius:12px;
-background:#2563eb;
-color:white;
-font-weight:600;
-cursor:pointer;
-margin-bottom:20px;
-}
-
-.search{
-width:100%;
-padding:12px;
-border-radius:10px;
-border:1px solid #d1d5db;
-outline:none;
-margin-bottom:20px;
-}
-
-/* HISTORY */
-
-.history-item{
-padding:12px;
-border-radius:10px;
-background:#f3f4f6;
-margin-bottom:10px;
-cursor:pointer;
-transition:0.2s;
-}
-
-.history-item:hover{
-background:#e5e7eb;
-}
-
-.history-top{
-display:flex;
-justify-content:space-between;
-align-items:flex-start;
-gap:10px;
-}
-
-.history-title{
-font-size:14px;
-font-weight:500;
-margin-bottom:4px;
-text-transform:lowercase;
-flex:1;
-}
-
-.history-date{
-font-size:12px;
-color:#6b7280;
-}
-
-/* MENU */
-
-.menu-container{
-position:relative;
-}
-
-.menu-btn{
-border:none;
-background:none;
-font-size:18px;
-cursor:pointer;
-padding:4px 8px;
-border-radius:6px;
-color:#6b7280;
-}
-
-.menu-btn:hover{
-background:#d1d5db;
-}
-
-.dropdown-menu{
-position:absolute;
-top:30px;
-right:0;
-background:white;
-border:1px solid #e5e7eb;
-border-radius:10px;
-overflow:hidden;
-display:none;
-min-width:140px;
-z-index:100;
-box-shadow:0 10px 25px rgba(0,0,0,0.1);
-}
-
-.dropdown-menu div{
-padding:12px 14px;
-cursor:pointer;
-font-size:14px;
-transition:0.2s;
-}
-
-.dropdown-menu div:hover{
-background:#f3f4f6;
-}
-
-/* MAIN */
-
-.main{
-flex:1;
-padding:40px;
-overflow-y:auto;
-}
-
-.hero{
-margin-bottom:35px;
-}
-
-.hero h1{
-font-size:2.5rem;
-margin-bottom:10px;
-}
-
-.hero p{
-color:#6b7280;
-}
-
-/* CARD */
-
-.card{
-background:white;
-padding:30px;
-border-radius:18px;
-border:1px solid #e5e7eb;
-}
-
-textarea{
-width:100%;
-height:220px;
-padding:18px;
-border-radius:12px;
-border:1px solid #d1d5db;
-outline:none;
-resize:vertical;
-font-size:15px;
-margin-bottom:20px;
-}
-
-/* BUTTONS */
-
-.buttons{
-display:flex;
-gap:15px;
-flex-wrap:wrap;
-}
-
-.generate-btn,
-.download-btn{
-padding:15px 22px;
-border:none;
-border-radius:12px;
-cursor:pointer;
-font-weight:600;
-}
-
-.generate-btn{
-background:#2563eb;
-color:white;
-}
-
-.download-btn{
-background:#059669;
-color:white;
-display:none;
-}
-
-/* STATUS */
-
-.status{
-margin-top:20px;
-padding:14px;
-border-radius:10px;
-display:none;
-}
-
-.success{
-background:#dcfce7;
-color:#166534;
-}
-
-.error{
-background:#fee2e2;
-color:#991b1b;
-}
-
-.loading{
-background:#dbeafe;
-color:#1d4ed8;
-}
-
-/* RESULTS */
-
-.results{
-margin-top:30px;
-display:grid;
-gap:20px;
-}
-
-.file-card{
-background:white;
-border-radius:16px;
-border:1px solid #e5e7eb;
-overflow:hidden;
-}
-
-.file-header{
-padding:15px 20px;
-background:#f9fafb;
-font-weight:600;
-border-bottom:1px solid #e5e7eb;
-}
-
-.file-content{
-padding:20px;
-background:#111827;
-color:#c4b5fd;
-overflow-x:auto;
-white-space:pre-wrap;
-font-family:monospace;
-}
-
-/* AUTH */
-
-.auth-modal{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.5);
-
-display:none;
-
-justify-content:center;
-align-items:center;
-
-z-index:1000;
-}
-
-.auth-box{
-width:350px;
-background:white;
-padding:30px;
-border-radius:18px;
-display:flex;
-flex-direction:column;
-gap:15px;
-}
-
-.auth-box h2{
-text-align:center;
-margin-bottom:10px;
-}
-
-.auth-box input{
-padding:14px;
-border:1px solid #d1d5db;
-border-radius:10px;
-outline:none;
-}
-
-.auth-btn{
-padding:14px;
-border:none;
-border-radius:10px;
-background:#2563eb;
-color:white;
-font-weight:600;
-cursor:pointer;
-}
-
-.switch-text{
-text-align:center;
-font-size:14px;
-color:#6b7280;
-}
-
-.switch-text span{
-color:#2563eb;
-cursor:pointer;
-}
-
-/* MOBILE */
-
-@media(max-width:900px){
-
-body{
-flex-direction:column;
-}
-
-.sidebar{
-width:100%;
-height:auto;
-border-right:none;
-border-bottom:1px solid #e5e7eb;
-}
-
-.main{
-padding:20px;
-}
-
-.hero h1{
-font-size:2rem;
-}
-
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extensio.ai - Premium Extension Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-dark: #070a13;
+            --card-glass: rgba(17, 24, 39, 0.6);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glass-hover: rgba(255, 255, 255, 0.18);
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.15), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.15), transparent 40%),
+                        var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 300px;
+            background: rgba(10, 15, 30, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-glass);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .logo-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-tier-badge {
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+        }
+
+        .tier-free {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .tier-premium {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2));
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+        }
+
+        .upgrade-btn-sidebar {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .upgrade-btn-sidebar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+
+        .new-chat {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .new-chat:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .search {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* HISTORY */
+        .history-item {
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .history-item:hover {
+            border-color: var(--border-glass-hover);
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .history-date {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* MAIN CONTAINER */
+        .main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .tabs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 16px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-glass);
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+        }
+
+        /* CARD & CONTEXT VIEWS */
+        .card {
+            background: var(--card-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            color: white;
+            outline: none;
+            resize: vertical;
+            font-size: 15px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+        }
+
+        /* BUTTONS */
+        .buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .primary-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .secondary-btn {
+            padding: 14px 28px;
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--border-glass-hover);
+        }
+
+        /* STATUS LOGS */
+        .status {
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status.loading {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--secondary);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* RESULTS & FILE CONTAINER */
+        .results-section {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            overflow: hidden;
+            height: 500px;
+        }
+
+        .file-list {
+            background: rgba(5, 7, 15, 0.5);
+            border-right: 1px solid var(--border-glass);
+            padding: 20px 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .file-list-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .file-list-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .file-list-item.active {
+            background: rgba(139, 92, 246, 0.15);
+            border-color: rgba(139, 92, 246, 0.3);
+            color: #c084fc;
+        }
+
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .editor-header {
+            padding: 16px 24px;
+            background: rgba(10, 15, 30, 0.6);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-filename {
+            font-weight: 700;
+            color: white;
+            font-size: 15px;
+        }
+
+        .editor-textarea {
+            flex: 1;
+            background: #04060b;
+            color: #d1d5db;
+            font-family: 'Fira Code', monospace;
+            padding: 24px;
+            font-size: 14px;
+            border: none;
+            outline: none;
+            resize: none;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        /* MODIFY SECTION (EDIT REQUEST) */
+        .modify-container {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modify-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modify-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .modify-input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modify-input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .modify-input:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .apply-edit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .apply-edit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* PRICING MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 10, 0.85);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            width: 90%;
+            max-width: 800px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+        }
+
+        .pricing-details {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: radial-gradient(circle at top left, rgba(139, 92, 246, 0.15), transparent 70%);
+        }
+
+        .pricing-details h2 {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .pricing-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pricing-list-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .pricing-list-item svg {
+            color: var(--accent);
+            width: 18px;
+            height: 18px;
+        }
+
+        .payment-form {
+            background: rgba(5, 7, 15, 0.8);
+            padding: 40px;
+            border-left: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .payment-form h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        .payment-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: white;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .payment-input:focus {
+            border-color: var(--primary);
+        }
+
+        .payment-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        /* PAST EXTENSIONS DASHBOARD VIEW */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .dashboard-card {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: 0.3s;
+        }
+
+        .dashboard-card:hover {
+            border-color: var(--border-glass-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .dash-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .dash-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .dash-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .dash-btn-sm {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .dash-btn-primary {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+        }
+
+        .dash-btn-primary:hover {
+            background: rgba(139, 92, 246, 0.3);
+        }
+
+        .dash-btn-secondary {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .dash-btn-secondary:hover {
+            background: rgba(16, 185, 129, 0.3);
+        }
+
+        .empty-dashboard {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            color: var(--text-muted);
+        }
+
+        /* AUTH OVERLAY */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.2), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.2), transparent 45%),
+                        #070a13;
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .auth-container {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 420px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .auth-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: white;
+            outline: none;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .auth-input:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+        }
+
+        .auth-toggle-text {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        .auth-toggle-link {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .auth-toggle-link:hover {
+            color: #a78bfa;
+        }
+
+        /* Profile section in sidebar */
+        .profile-section {
+            border-top: 1px solid var(--border-glass);
+            padding-top: 20px;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 16px;
+        }
+
+        .profile-details {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .profile-username {
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-email {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- LOGIN -->
-
-<div class="auth-modal" id="authModal">
-
-<div class="auth-box">
-
-<h2 id="authTitle">Login</h2>
-
-<input
-type="text"
-id="email"
-placeholder="Email or Username"
-/>
-
-<input
-type="password"
-id="password"
-placeholder="Password"
-/>
-
-<button
-class="auth-btn"
-onclick="loginUser()"
->
-Login
-</button>
-
-<p class="switch-text">
-
-Don't have an account?
-
-<span onclick="showSignup()">
-Sign Up
-</span>
-
-</p>
-
-</div>
-
-</div>
-
-<!-- SIDEBAR -->
-
-<div class="sidebar">
-
-<div class="top-bar">
-
-<button
-class="login-top-btn"
-onclick="openAuth()"
->
-Login
-</button>
-
-</div>
-
-<h2>Extension AI</h2>
-
-<button
-class="new-chat"
-onclick="newChat()"
->
-+ New Chat
-</button>
-
-<input
-class="search"
-id="search"
-placeholder="Search chats..."
-oninput="filterChats()"
-/>
-
-<div id="history"></div>
-
-</div>
-
-<!-- MAIN -->
-
-<div class="main">
-
-<div class="hero">
-
-<h1>AI Extension Generator</h1>
-
-<p>
-Generate Chrome extensions using AI
-</p>
-
-</div>
-
-<div class="card">
-
-<textarea
-id="prompt"
-placeholder="Describe your extension..."
-></textarea>
-
-<div class="buttons">
-
-<button
-class="generate-btn"
-onclick="generateExtension()"
->
-Generate Extension
-</button>
-
-<button
-class="download-btn"
-id="downloadBtn"
-onclick="downloadZip()"
->
-Download ZIP
-</button>
-
-</div>
-
-<div
-id="status"
-class="status"
-></div>
-
-</div>
-
-<div
-class="results"
-id="results"
-></div>
-
-</div>
-
-<script>
-
-/* AUTH */
-
-function openAuth(){
-
-document.getElementById("authModal")
-.style.display = "flex";
-
-}
-
-function closeAuth(){
-
-document.getElementById("authModal")
-.style.display = "none";
-
-}
-
-function showSignup(){
-
-document.getElementById("authTitle")
-.innerText = "Sign Up";
-
-document.querySelector(".auth-btn")
-.innerText = "Create Account";
-
-document.querySelector(".switch-text")
-.innerHTML = `
-Already have an account?
-<span onclick="showLogin()">
-Login
-</span>
-`;
-
-}
-
-function showLogin(){
-
-document.getElementById("authTitle")
-.innerText = "Login";
-
-document.querySelector(".auth-btn")
-.innerText = "Login";
-
-document.querySelector(".switch-text")
-.innerHTML = `
-Don't have an account?
-<span onclick="showSignup()">
-Sign Up
-</span>
-`;
-
-}
-
-function loginUser(){
-
-const email =
-document.getElementById("email").value;
-
-const password =
-document.getElementById("password").value;
-
-if(!email || !password){
-
-alert("Please fill all fields");
-
-return;
-
-}
-
-alert("Login Successful");
-
-closeAuth();
-
-}
-
-/* MAIN */
-
-let generatedFiles = null;
-
-let historyData =
-JSON.parse(
-localStorage.getItem("extensionHistory")
-) || [];
-
-function setStatus(message,type){
-
-const status =
-document.getElementById("status");
-
-status.style.display = "block";
-
-status.className =
-`status ${type}`;
-
-status.innerText = message;
-
-}
-
-async function generateExtension(){
-
-const prompt =
-document.getElementById("prompt")
-.value
-.trim();
-
-if(!prompt){
-
-setStatus(
-"Please enter a prompt",
-"error"
-);
-
-return;
-
-}
-
-setStatus(
-"Generating extension...",
-"loading"
-);
-
-try{
-
-const res = await fetch(
-"http://localhost:5000/generate",
-{
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({prompt})
-
-}
-);
-
-const data = await res.json();
-
-generatedFiles = data;
-
-renderFiles(data);
-
-document.getElementById(
-"downloadBtn"
-).style.display = "block";
-
-setStatus(
-"Extension generated successfully",
-"success"
-);
-
-saveHistory(prompt,data);
-
-}catch(err){
-
-console.log(err);
-
-setStatus(
-"Generation failed",
-"error"
-);
-
-}
-
-}
-
-async function downloadZip(){
-
-if(!generatedFiles){
-
-setStatus(
-"No extension generated",
-"error"
-);
-
-return;
-
-}
-
-try{
-
-setStatus(
-"Preparing ZIP...",
-"loading"
-);
-
-const res = await fetch(
-"http://localhost:5000/download",
-{
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify(generatedFiles)
-
-}
-);
-
-if(!res.ok){
-
-throw new Error("Download failed");
-
-}
-
-const blob = await res.blob();
-
-const url =
-window.URL.createObjectURL(blob);
-
-const link =
-document.createElement("a");
-
-link.href = url;
-
-link.download = "extension.zip";
-
-document.body.appendChild(link);
-
-link.click();
-
-link.remove();
-
-window.URL.revokeObjectURL(url);
-
-setStatus(
-"ZIP downloaded successfully",
-"success"
-);
-
-}catch(err){
-
-console.log(err);
-
-setStatus(
-"Download failed",
-"error"
-);
-
-}
-
-}
-
-function renderFiles(files){
-
-const results =
-document.getElementById("results");
-
-results.innerHTML = "";
-
-Object.entries(files).forEach(
-([filename,content])=>{
-
-const card =
-document.createElement("div");
-
-card.className = "file-card";
-
-card.innerHTML = `
-<div class="file-header">
-${filename}
-</div>
-
-<pre class="file-content">${escapeHtml(
-typeof content === "string"
-? content
-: JSON.stringify(content,null,2)
-)}</pre>
-`;
-
-results.appendChild(card);
-
-}
-);
-
-}
-
-function saveHistory(prompt,files){
-
-const item = {
-
-id:Date.now(),
-
-title:prompt
-.substring(0,40)
-.toLowerCase(),
-
-prompt,
-
-files,
-
-date:new Date().toLocaleString()
-
-};
-
-historyData.unshift(item);
-
-localStorage.setItem(
-"extensionHistory",
-JSON.stringify(historyData)
-);
-
-renderHistory();
-
-}
-
-function renderHistory(){
-
-const history =
-document.getElementById("history");
-
-history.innerHTML = "";
-
-historyData.forEach(chat=>{
-
-const div =
-document.createElement("div");
-
-div.className = "history-item";
-
-div.innerHTML = `
-
-<div class="history-top">
-
-<div class="history-title">
-${chat.title}
-</div>
-
-<div class="menu-container">
-
-<button
-type="button"
-class="menu-btn"
->
-⋮
-</button>
-
-<div class="dropdown-menu">
-
-<div class="rename">
-Rename
-</div>
-
-<div class="delete">
-Delete
-</div>
-
-<div class="archive">
-Archive
-</div>
-
-<div class="pin">
-Pin Chat
-</div>
-
-<div class="share">
-Share
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="history-date">
-${chat.date}
-</div>
-`;
-
-div.addEventListener("click",(e)=>{
-
-if(
-e.target.closest(".menu-btn") ||
-e.target.closest(".dropdown-menu")
-){
-return;
-}
-
-loadHistory(chat.id);
-
-});
-
-const menuBtn =
-div.querySelector(".menu-btn");
-
-const dropdown =
-div.querySelector(".dropdown-menu");
-
-menuBtn.addEventListener("click",(e)=>{
-
-e.stopPropagation();
-
-document
-.querySelectorAll(".dropdown-menu")
-.forEach(menu=>{
-
-if(menu !== dropdown){
-
-menu.style.display = "none";
-
-}
-
-});
-
-dropdown.style.display =
-dropdown.style.display === "block"
-? "none"
-: "block";
-
-});
-
-dropdown
-.querySelector(".delete")
-.addEventListener("click",(e)=>{
-
-e.stopPropagation();
-
-deleteChat(chat.id);
-
-});
-
-dropdown
-.querySelector(".rename")
-.addEventListener("click",(e)=>{
-
-e.stopPropagation();
-
-renameChat(chat.id);
-
-});
-
-dropdown
-.querySelector(".archive")
-.addEventListener("click",(e)=>{
-
-e.stopPropagation();
-
-archiveChat(chat.id);
-
-});
-
-dropdown
-.querySelector(".pin")
-.addEventListener("click",(e)=>{
-
-e.stopPropagation();
-
-pinChat(chat.id);
-
-});
-
-dropdown
-.querySelector(".share")
-.addEventListener("click",(e)=>{
-
-e.stopPropagation();
-
-shareChat(chat.id);
-
-});
-
-history.appendChild(div);
-
-});
-
-}
-
-function deleteChat(id){
-
-historyData =
-historyData.filter(
-item=>item.id !== id
-);
-
-localStorage.setItem(
-"extensionHistory",
-JSON.stringify(historyData)
-);
-
-renderHistory();
-
-}
-
-function renameChat(id){
-
-const chat =
-historyData.find(
-item=>item.id === id
-);
-
-if(!chat) return;
-
-const newName =
-prompt("Rename chat:", chat.title);
-
-if(!newName) return;
-
-chat.title = newName;
-
-localStorage.setItem(
-"extensionHistory",
-JSON.stringify(historyData)
-);
-
-renderHistory();
-
-}
-
-function archiveChat(){
-
-alert("Archive feature coming soon");
-
-}
-
-function pinChat(){
-
-alert("Pin feature coming soon");
-
-}
-
-function shareChat(id){
-
-const chat =
-historyData.find(
-item=>item.id === id
-);
-
-navigator.clipboard
-.writeText(chat.prompt);
-
-alert("Prompt copied");
-
-}
-
-window.addEventListener("click",()=>{
-
-document
-.querySelectorAll(".dropdown-menu")
-.forEach(menu=>{
-
-menu.style.display = "none";
-
-});
-
-});
-
-function loadHistory(id){
-
-const chat =
-historyData.find(
-item=>item.id===id
-);
-
-if(!chat) return;
-
-document.getElementById("prompt")
-.value = chat.prompt;
-
-generatedFiles = chat.files;
-
-renderFiles(chat.files);
-
-document.getElementById(
-"downloadBtn"
-).style.display = "block";
-
-setStatus(
-"History loaded successfully",
-"success"
-);
-
-}
-
-function filterChats(){
-
-const query =
-document.getElementById("search")
-.value
-.toLowerCase();
-
-const items =
-document.querySelectorAll(
-".history-item"
-);
-
-items.forEach(item=>{
-
-item.style.display =
-item.innerText
-.toLowerCase()
-.includes(query)
-
-? "block"
-
-: "none";
-
-});
-
-}
-
-function newChat(){
-
-document.getElementById("prompt")
-.value = "";
-
-document.getElementById("results")
-.innerHTML = "";
-
-document.getElementById("status")
-.style.display = "none";
-
-document.getElementById("downloadBtn")
-.style.display = "none";
-
-}
-
-function escapeHtml(text){
-
-return text
-.replace(/&/g,"&amp;")
-.replace(/</g,"&lt;")
-.replace(/>/g,"&gt;");
-
-}
-
-renderHistory();
-
-</script>
-
+    <!-- AUTHENTICATION OVERLAY -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon">E</div>
+                <div class="logo-title">Extensio.ai</div>
+            </div>
+            
+            <!-- Login View -->
+            <div id="loginView" style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                    <h3 style="font-size: 20px; font-weight: 700; color: white; margin-bottom: 4px;">Welcome Back</h3>
+                    <p style="color: var(--text-muted); font-size: 14px;">Sign in to your account to continue generating extensions.</p>
+                </div>
+                <div id="loginError" class="status error" style="margin-bottom: 0; display: none;"></div>
+                <div class="auth-input-group">
+                    <div class="auth-input-wrapper">
+                        <div class="input-label">Email Address</div>
+                        <input type="email" class="auth-input" placeholder="name@example.com" id="loginEmail" />
+                    </div>
+                    <div class="auth-input-wrapper">
+                        <div class="input-label">Password</div>
+                        <input type="password" class="auth-input" placeholder="••••••••" id="loginPassword" />
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="submitLogin()" style="width: 100%;">Sign In</button>
+                <div class="auth-toggle-text">
+                    Don't have an account? <span class="auth-toggle-link" onclick="toggleAuthMode('signup')">Sign Up</span>
+                </div>
+            </div>
+
+            <!-- Signup View -->
+            <div id="signupView" style="display: none; flex-direction: column; gap: 20px;">
+                <div>
+                    <h3 style="font-size: 20px; font-weight: 700; color: white; margin-bottom: 4px;">Create Account</h3>
+                    <p style="color: var(--text-muted); font-size: 14px;">Start building extensions with AI power instantly.</p>
+                </div>
+                <div id="signupError" class="status error" style="margin-bottom: 0; display: none;"></div>
+                <div class="auth-input-group">
+                    <div class="auth-input-wrapper">
+                        <div class="input-label">Username</div>
+                        <input type="text" class="auth-input" placeholder="nithin" id="signupUsername" />
+                    </div>
+                    <div class="auth-input-wrapper">
+                        <div class="input-label">Email Address</div>
+                        <input type="email" class="auth-input" placeholder="name@example.com" id="signupEmail" />
+                    </div>
+                    <div class="auth-input-wrapper">
+                        <div class="input-label">Password</div>
+                        <input type="password" class="auth-input" placeholder="••••••••" id="signupPassword" />
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="submitSignup()" style="width: 100%;">Create Account</button>
+                <div class="auth-toggle-text">
+                    Already have an account? <span class="auth-toggle-link" onclick="toggleAuthMode('login')">Sign In</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRICING MODAL -->
+    <div class="modal-overlay" id="pricingModal">
+        <div class="modal-content" style="position: relative;">
+            <button class="close-modal-btn" onclick="closePricing()">&times;</button>
+            <div class="pricing-details">
+                <div>
+                    <h2 style="margin-bottom: 8px;">Upgrade to Pro Tier</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Unlock advanced Chrome extension APIs and features.</p>
+                </div>
+                <div style="font-size: 32px; font-weight: 800; color: white;">
+                    $9.99<span style="font-size: 16px; font-weight: 500; color: var(--text-muted);">/month</span>
+                </div>
+                <ul class="pricing-list">
+                    <li class="pricing-list-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Advanced permissions (storage, cookies, identity)
+                    </li>
+                    <li class="pricing-list-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Background service worker generation
+                    </li>
+                    <li class="pricing-list-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        External API/fetch operations
+                    </li>
+                    <li class="pricing-list-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Premium priority AI models
+                    </li>
+                </ul>
+            </div>
+            <div class="payment-form">
+                <h3>Card Payment</h3>
+                <div class="payment-input-group">
+                    <div>
+                        <div class="input-label">Cardholder Name</div>
+                        <input type="text" class="payment-input" placeholder="Nithin Naik" id="cardName" />
+                    </div>
+                    <div>
+                        <div class="input-label">Card Number</div>
+                        <input type="text" class="payment-input" placeholder="4242 4242 4242 4242" id="cardNumber" />
+                    </div>
+                    <div class="payment-row">
+                        <div>
+                            <div class="input-label">Expiry Date</div>
+                            <input type="text" class="payment-input" placeholder="12/28" id="cardExpiry" />
+                        </div>
+                        <div>
+                            <div class="input-label">CVC</div>
+                            <input type="password" class="payment-input" placeholder="•••" id="cardCVC" />
+                        </div>
+                    </div>
+                </div>
+                <button class="checkout-btn" onclick="submitCheckout()">Upgrade Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">E</div>
+            <div class="logo-title">Extensio.ai</div>
+        </div>
+
+        <div id="userBadgeContainer">
+            <div class="user-tier-badge tier-free" id="tierBadge">Free Plan</div>
+        </div>
+
+        <button class="upgrade-btn-sidebar" id="upgradeBtn" onclick="openPricing()">Upgrade to Pro ⭐</button>
+        <button class="new-chat" onclick="newChat()">+ New Extension</button>
+
+        <input class="search" id="search" placeholder="Search saved..." oninput="filterChats()" />
+        <div id="history"></div>
+
+        <!-- USER PROFILE SECTION -->
+        <div class="profile-section" id="profileSection" style="display: none;">
+            <div class="profile-info">
+                <div class="profile-avatar" id="profileAvatar">U</div>
+                <div class="profile-details">
+                    <span class="profile-username" id="profileUsername">Username</span>
+                    <span class="profile-email" id="profileEmail">user@example.com</span>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()" title="Sign Out">
+                <svg style="width: 20px; height: 20px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN VIEW -->
+    <div class="main">
+        <div class="tabs-header">
+            <div class="tab-buttons">
+                <button class="tab-btn active" id="tabCreator" onclick="switchTab('creator')">Extension Creator</button>
+                <button class="tab-btn" id="tabDashboard" onclick="switchTab('dashboard')">Past Extensions Dashboard</button>
+            </div>
+        </div>
+
+        <!-- TABS CONTENT: CREATOR -->
+        <div id="creatorView" style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="hero">
+                <h1>Create Chrome Extensions Instantly</h1>
+                <p>Describe your features and our advanced AI will structure and compile the complete extension files.</p>
+            </div>
+
+            <div class="card">
+                <textarea id="prompt" placeholder="Example: Create a Chrome extension called 'My Extension' that updates the browser background color..."></textarea>
+                <div class="buttons">
+                    <button class="primary-btn" onclick="generateExtension()">Generate Extension</button>
+                    <button class="secondary-btn" id="downloadBtn" style="display: none;" onclick="downloadZip()">Download ZIP</button>
+                </div>
+                <div id="status" class="status"></div>
+            </div>
+
+            <!-- EDIT MODIFICATION SECTION -->
+            <div class="modify-container" id="modifyContainer" style="display: none;">
+                <div class="modify-header">
+                    <svg style="width: 20px; height: 20px; color: var(--primary);" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    <h3>Modify Generated Extension</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 13px;">Apply changes on the existing code base (e.g., "Make the background blue instead of white").</p>
+                <div class="modify-input-group">
+                    <input class="modify-input" id="editPrompt" placeholder="What changes should be made?" />
+                    <button class="apply-edit-btn" onclick="applyModification()">Apply Edit</button>
+                </div>
+            </div>
+
+            <!-- CODE PREVIEW COMPONENT -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="file-list" id="fileList"></div>
+                <div class="editor-container">
+                    <div class="editor-header">
+                        <div class="editor-filename" id="editorFilename">Select a file</div>
+                    </div>
+                    <textarea class="editor-textarea" id="editorTextarea" readonly></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS CONTENT: DASHBOARD -->
+        <div id="dashboardView" style="display: none;">
+            <div class="hero" style="margin-bottom: 24px;">
+                <h1>Past Extensions Dashboard</h1>
+                <p>View, reload, or download your previously generated extensions.</p>
+            </div>
+            <div class="dashboard-container" id="dashboardContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'creator';
+        let generatedFiles = null;
+        let activeFile = null;
+        let userTier = localStorage.getItem("userTier") || "free";
+        let historyData = JSON.parse(localStorage.getItem("extensionHistory")) || [];
+        let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+
+        // AUTHENTICATION AND PERSISTENCE
+        function checkAuth() {
+            currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const authOverlay = document.getElementById("authOverlay");
+            const profileSection = document.getElementById("profileSection");
+            
+            if (currentUser) {
+                authOverlay.style.display = "none";
+                profileSection.style.display = "flex";
+                document.getElementById("profileUsername").innerText = currentUser.username;
+                document.getElementById("profileEmail").innerText = currentUser.email;
+                document.getElementById("profileAvatar").innerText = currentUser.username.charAt(0).toUpperCase();
+                userTier = currentUser.tier;
+                localStorage.setItem("userTier", userTier);
+                updateTierUI();
+            } else {
+                authOverlay.style.display = "flex";
+                profileSection.style.display = "none";
+            }
+        }
+
+        function toggleAuthMode(mode) {
+            document.getElementById("loginView").style.display = mode === 'login' ? 'flex' : 'none';
+            document.getElementById("signupView").style.display = mode === 'signup' ? 'flex' : 'none';
+            document.getElementById("loginError").style.display = "none";
+            document.getElementById("signupError").style.display = "none";
+        }
+
+        async function submitLogin() {
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value.trim();
+            const errEl = document.getElementById("loginError");
+            
+            if (!email || !password) {
+                errEl.innerText = "Please enter email and password.";
+                errEl.style.display = "block";
+                return;
+            }
+            
+            try {
+                const res = await fetch("http://localhost:5000/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    errEl.innerText = data.error || "Login failed.";
+                    errEl.style.display = "block";
+                    return;
+                }
+                
+                localStorage.setItem("currentUser", JSON.stringify({
+                    username: data.user.username,
+                    email: data.user.email,
+                    tier: data.user.tier,
+                    token: data.token
+                }));
+                
+                checkAuth();
+                newChat();
+            } catch (err) {
+                console.error(err);
+                errEl.innerText = "Cannot connect to auth server.";
+                errEl.style.display = "block";
+            }
+        }
+
+        async function submitSignup() {
+            const username = document.getElementById("signupUsername").value.trim();
+            const email = document.getElementById("signupEmail").value.trim();
+            const password = document.getElementById("signupPassword").value.trim();
+            const errEl = document.getElementById("signupError");
+            
+            if (!username || !email || !password) {
+                errEl.innerText = "Please fill in all fields.";
+                errEl.style.display = "block";
+                return;
+            }
+            
+            try {
+                const res = await fetch("http://localhost:5000/api/auth/signup", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    errEl.innerText = data.error || "Registration failed.";
+                    errEl.style.display = "block";
+                    return;
+                }
+                
+                alert("Account created successfully! Logging in...");
+                
+                const loginRes = await fetch("http://localhost:5000/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const loginData = await loginRes.json();
+                
+                localStorage.setItem("currentUser", JSON.stringify({
+                    username: loginData.user.username,
+                    email: loginData.user.email,
+                    tier: loginData.user.tier,
+                    token: loginData.token
+                }));
+                
+                checkAuth();
+                newChat();
+            } catch (err) {
+                console.error(err);
+                errEl.innerText = "Cannot connect to auth server.";
+                errEl.style.display = "block";
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            localStorage.removeItem("userTier");
+            currentUser = null;
+            checkAuth();
+        }
+
+        // INITIALIZE TIER UI
+        function updateTierUI() {
+            const badge = document.getElementById("tierBadge");
+            const upgradeBtn = document.getElementById("upgradeBtn");
+            if (userTier === "premium") {
+                badge.innerText = "Pro Tier ⭐";
+                badge.className = "user-tier-badge tier-premium";
+                upgradeBtn.style.display = "none";
+            } else {
+                badge.innerText = "Free Plan";
+                badge.className = "user-tier-badge tier-free";
+                upgradeBtn.style.display = "block";
+            }
+        }
+
+        // Run Auth check on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkAuth();
+        });
+
+        // TABS SWITCHING
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById("tabCreator").classList.toggle("active", tab === 'creator');
+            document.getElementById("tabDashboard").classList.toggle("active", tab === 'dashboard');
+
+            document.getElementById("creatorView").style.display = tab === 'creator' ? 'flex' : 'none';
+            document.getElementById("dashboardView").style.display = tab === 'dashboard' ? 'block' : 'none';
+
+            if (tab === 'dashboard') {
+                renderDashboard();
+            }
+        }
+
+        // PRICING MODAL CONTROLS
+        function openPricing() {
+            document.getElementById("pricingModal").style.display = "flex";
+        }
+
+        function closePricing() {
+            document.getElementById("pricingModal").style.display = "none";
+        }
+
+        function submitCheckout() {
+            const name = document.getElementById("cardName").value.trim();
+            const num = document.getElementById("cardNumber").value.trim();
+            const expiry = document.getElementById("cardExpiry").value.trim();
+            const cvc = document.getElementById("cardCVC").value.trim();
+
+            if (!name || !num || !expiry || !cvc) {
+                alert("Please fill all payment fields.");
+                return;
+            }
+
+            const btn = document.querySelector(".checkout-btn");
+            btn.innerText = "Processing Payment...";
+            btn.disabled = true;
+
+            setTimeout(async () => {
+                try {
+                    const res = await fetch("http://localhost:5000/api/auth/upgrade", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: currentUser ? currentUser.email : "" })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        if (currentUser) {
+                            currentUser.tier = "premium";
+                            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+                        }
+                        userTier = "premium";
+                        localStorage.setItem("userTier", "premium");
+                        updateTierUI();
+                        closePricing();
+                        alert("Payment Successful! Welcome to Extensio.ai Pro Tier ⭐");
+                    } else {
+                        alert("Upgrade failed: " + data.error);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Payment server connection failed.");
+                } finally {
+                    btn.innerText = "Upgrade Now";
+                    btn.disabled = false;
+                }
+            }, 1500);
+        }
+
+        // STATUS MESSAGE SETTER
+        function setStatus(message, type) {
+            const status = document.getElementById("status");
+            status.style.display = "block";
+            status.className = `status ${type}`;
+            status.innerText = message;
+        }
+
+        // AI GENERATION API CALL
+        async function generateExtension() {
+            const prompt = document.getElementById("prompt").value.trim();
+            if (!prompt) {
+                setStatus("Please describe your extension first.", "error");
+                return;
+            }
+
+            setStatus("Generating extension files via AI...", "loading");
+            document.getElementById("resultsSection").style.display = "none";
+            document.getElementById("modifyContainer").style.display = "none";
+
+            try {
+                const res = await fetch("http://localhost:5000/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        prompt, 
+                        tier: userTier, 
+                        email: currentUser ? currentUser.email : "" 
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    if (data.gated) {
+                        setStatus(data.error, "error");
+                        openPricing();
+                    } else if (data.unsafe) {
+                        setStatus(`Security Blocked: ${data.errors.join(", ")}`, "error");
+                    } else {
+                        setStatus(data.error || "Generation failed", "error");
+                    }
+                    return;
+                }
+
+                generatedFiles = data;
+                renderFiles(data);
+                document.getElementById("downloadBtn").style.display = "block";
+                document.getElementById("modifyContainer").style.display = "block";
+                setStatus("Extension generated successfully!", "success");
+                saveHistory(prompt, data);
+            } catch (err) {
+                console.error(err);
+                setStatus("Failed to connect to the extension generator server.", "error");
+            }
+        }
+
+        // EDIT REQUEST (APPLY MODIFICATION)
+        async function applyModification() {
+            const editPrompt = document.getElementById("editPrompt").value.trim();
+            if (!editPrompt) {
+                alert("Please describe the modification request.");
+                return;
+            }
+
+            if (!generatedFiles) {
+                alert("No extension is currently loaded to modify.");
+                return;
+            }
+
+            setStatus("Applying modifications to the current codebase...", "loading");
+
+            try {
+                const res = await fetch("http://localhost:5000/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        prompt: editPrompt,
+                        existingFiles: generatedFiles,
+                        tier: userTier,
+                        email: currentUser ? currentUser.email : ""
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    if (data.gated) {
+                        setStatus(data.error, "error");
+                        openPricing();
+                    } else if (data.unsafe) {
+                        setStatus(`Security Blocked: ${data.errors.join(", ")}`, "error");
+                    } else {
+                        setStatus(data.error || "Modification failed", "error");
+                    }
+                    return;
+                }
+
+                generatedFiles = data;
+                renderFiles(data);
+                setStatus("Extension updated successfully!", "success");
+                saveHistory(`Edit: ${editPrompt}`, data);
+                document.getElementById("editPrompt").value = "";
+            } catch (err) {
+                console.error(err);
+                setStatus("Failed to modify the extension.", "error");
+            }
+        }
+
+        // DOWNLOAD ZIP FILE
+        async function downloadZip() {
+            if (!generatedFiles) return;
+
+            setStatus("Preparing ZIP file for download...", "loading");
+
+            try {
+                const res = await fetch("http://localhost:5000/download", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(generatedFiles)
+                });
+
+                if (!res.ok) throw new Error("ZIP creation failed");
+
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "extension.zip";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+
+                setStatus("Extension ZIP downloaded successfully!", "success");
+            } catch (err) {
+                console.error(err);
+                setStatus("Failed to download ZIP file.", "error");
+            }
+        }
+
+        // RENDER CODE VIEWER
+        function renderFiles(files) {
+            const list = document.getElementById("fileList");
+            const section = document.getElementById("resultsSection");
+            list.innerHTML = "";
+            section.style.display = "grid";
+
+            const fileKeys = Object.keys(files);
+            fileKeys.forEach((filename, index) => {
+                const item = document.createElement("div");
+                item.className = "file-list-item";
+                if (index === 0) {
+                    item.className += " active";
+                    selectFile(filename, files[filename]);
+                }
+                item.innerHTML = `
+                    <svg style="width: 16px; height: 16px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                    ${filename}
+                `;
+                item.onclick = () => {
+                    document.querySelectorAll(".file-list-item").forEach(el => el.classList.remove("active"));
+                    item.classList.add("active");
+                    selectFile(filename, files[filename]);
+                };
+                list.appendChild(item);
+            });
+        }
+
+        function selectFile(filename, content) {
+            document.getElementById("editorFilename").innerText = filename;
+            document.getElementById("editorTextarea").value = typeof content === 'string'
+                ? content
+                : JSON.stringify(content, null, 2);
+        }
+
+        // SAVING AND LOADING HISTORY
+        function saveHistory(prompt, files) {
+            const item = {
+                id: Date.now(),
+                title: prompt.substring(0, 40),
+                prompt,
+                files,
+                date: new Date().toLocaleDateString()
+            };
+            historyData.unshift(item);
+            localStorage.setItem("extensionHistory", JSON.stringify(historyData));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById("history");
+            container.innerHTML = "";
+
+            historyData.forEach(chat => {
+                const div = document.createElement("div");
+                div.className = "history-item";
+                div.innerHTML = `
+                    <div class="history-top">
+                        <div class="history-title">${chat.title}</div>
+                        <span style="font-size: 14px; cursor: pointer; color: var(--danger);" onclick="deleteChat(event, ${chat.id})">&times;</span>
+                    </div>
+                    <div class="history-date">${chat.date}</div>
+                `;
+                div.onclick = () => {
+                    loadChat(chat);
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function loadChat(chat) {
+            document.getElementById("prompt").value = chat.prompt;
+            generatedFiles = chat.files;
+            renderFiles(chat.files);
+            document.getElementById("downloadBtn").style.display = "block";
+            document.getElementById("modifyContainer").style.display = "block";
+            setStatus("Extension loaded from history.", "success");
+            switchTab('creator');
+        }
+
+        function deleteChat(e, id) {
+            e.stopPropagation();
+            historyData = historyData.filter(chat => chat.id !== id);
+            localStorage.setItem("extensionHistory", JSON.stringify(historyData));
+            renderHistory();
+            if (currentTab === 'dashboard') {
+                renderDashboard();
+            }
+        }
+
+        function newChat() {
+            document.getElementById("prompt").value = "";
+            generatedFiles = null;
+            document.getElementById("resultsSection").style.display = "none";
+            document.getElementById("downloadBtn").style.display = "none";
+            document.getElementById("modifyContainer").style.display = "none";
+            document.getElementById("status").style.display = "none";
+        }
+
+        function filterChats() {
+            const q = document.getElementById("search").value.toLowerCase();
+            const items = document.querySelectorAll(".history-item");
+            items.forEach(item => {
+                item.style.display = item.innerText.toLowerCase().includes(q) ? "block" : "none";
+            });
+        }
+
+        // PAST EXTENSIONS DASHBOARD RENDERING
+        function renderDashboard() {
+            const container = document.getElementById("dashboardContainer");
+            container.innerHTML = "";
+
+            if (historyData.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-dashboard">
+                        <h3 style="margin-bottom: 8px;">No extensions created yet</h3>
+                        <p>Generate an extension in the Creator tab to see it here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyData.forEach(chat => {
+                const card = document.createElement("div");
+                card.className = "dashboard-card";
+                const fileCount = Object.keys(chat.files).length;
+                card.innerHTML = `
+                    <div class="dash-title">${chat.title}</div>
+                    <div class="dash-meta">
+                        <span>Files: ${fileCount}</span>
+                        <span>Created: ${chat.date}</span>
+                    </div>
+                    <div class="dash-actions">
+                        <button class="dash-btn-sm dash-btn-primary" onclick="loadDashboardExtension(${chat.id})">Open & Edit</button>
+                        <button class="dash-btn-sm dash-btn-secondary" onclick="downloadDashboardExtension(${chat.id})">Download</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadDashboardExtension(id) {
+            const chat = historyData.find(c => c.id === id);
+            if (chat) loadChat(chat);
+        }
+
+        async function downloadDashboardExtension(id) {
+            const chat = historyData.find(c => c.id === id);
+            if (!chat) return;
+
+            setStatus("Preparing ZIP file for download...", "loading");
+            try {
+                const res = await fetch("http://localhost:5000/download", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(chat.files)
+                });
+                if (!res.ok) throw new Error("ZIP creation failed");
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `${chat.title.replace(/\s+/g, "_")}_extension.zip`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+                setStatus("Extension ZIP downloaded successfully!", "success");
+            } catch (err) {
+                console.error(err);
+                setStatus("Failed to download ZIP file.", "error");
+            }
+        }
+
+        renderHistory();
+    </script>
 </body>
 
 </html>
