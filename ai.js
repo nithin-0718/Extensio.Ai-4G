@@ -239,8 +239,303 @@ function sanitizeAndNormalizeFiles(files) {
 function generateSmartFallbackExtension(prompt, existingFiles = null) {
   const p = prompt.toLowerCase();
 
+  // Floating Website Active Time Tracker & Timer Overlay
+  if (p.includes("timer") || p.includes("time tracker") || p.includes("elapsed") || p.includes("time spent") || p.includes("active time")) {
+    return {
+      "manifest.json": JSON.stringify({
+        "manifest_version": 3,
+        "name": "Website Active Time Tracker",
+        "version": "1.0",
+        "description": "Displays a draggable floating timer overlay tracking active time spent per website with persistent storage.",
+        "action": {
+          "default_popup": "popup.html",
+          "default_title": "Time Tracker Dashboard"
+        },
+        "content_scripts": [
+          {
+            "matches": ["<all_urls>"],
+            "js": ["content.js"]
+          }
+        ]
+      }, null, 2),
+
+      "content.js": `(function() {
+  'use strict';
+
+  if (window.location.protocol.startsWith('chrome') || window.location.protocol.startsWith('about')) return;
+
+  const domain = window.location.hostname.replace('www.', '');
+  const STORAGE_KEY = 'wt_time_' + domain;
+  const POS_KEY = 'wt_pos_overlay';
+
+  let secondsElapsed = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+  let isPaused = false;
+  let isMinimized = false;
+  let timerInterval = null;
+  let isDragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+
+  // Create Floating Widget UI
+  const widget = document.createElement('div');
+  widget.id = 'wt-floating-timer-widget';
+  widget.style.cssText = \`
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 210px;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 12px;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    z-index: 99999999;
+    user-select: none;
+    transition: width 0.2s ease, opacity 0.2s ease;
+  \`;
+
+  // Restore saved position
+  const savedPos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+  if (savedPos && savedPos.top !== undefined && savedPos.left !== undefined) {
+    widget.style.top = savedPos.top + 'px';
+    widget.style.left = savedPos.left + 'px';
+    widget.style.right = 'auto';
+  }
+
+  widget.innerHTML = \`
+    <div id="wt-header" style="padding: 10px 12px; background: rgba(30, 41, 59, 0.8); border-bottom: 1px solid rgba(255,255,255,0.08); border-radius: 12px 12px 0 0; cursor: move; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size: 12px; font-weight: 700; color: #38bdf8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px;">⏱️ \${domain}</span>
+      <div style="display: flex; gap: 4px;">
+        <button id="wt-min-btn" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; padding: 2px 4px;">━</button>
+      </div>
+    </div>
+    <div id="wt-body" style="padding: 12px; text-align: center;">
+      <div id="wt-clock" style="font-family: monospace; font-size: 22px; font-weight: 800; color: #4ade80; letter-spacing: 1px; margin-bottom: 10px;">00:00:00</div>
+      <div style="display: flex; justify-content: center; gap: 6px;">
+        <button id="wt-pause-btn" style="background: #0284c7; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">Pause</button>
+        <button id="wt-reset-btn" style="background: #334155; color: #f8fafc; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">Reset</button>
+      </div>
+    </div>
+  \`;
+
+  function initWidget() {
+    if (document.getElementById('wt-floating-timer-widget')) return;
+    (document.body || document.documentElement).appendChild(widget);
+
+    const clockEl = document.getElementById('wt-clock');
+    const pauseBtn = document.getElementById('wt-pause-btn');
+    const resetBtn = document.getElementById('wt-reset-btn');
+    const minBtn = document.getElementById('wt-min-btn');
+    const headerEl = document.getElementById('wt-header');
+    const bodyEl = document.getElementById('wt-body');
+
+    function formatHHMMSS(sec) {
+      const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+      const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return \`\${h}:\${m}:\${s}\`;
+    }
+
+    function updateClockDisplay() {
+      if (clockEl) clockEl.textContent = formatHHMMSS(secondsElapsed);
+    }
+
+    updateClockDisplay();
+
+    // Draggable Functionality
+    headerEl.addEventListener('mousedown', (e) => {
+      if (e.target === minBtn) return;
+      isDragging = true;
+      const rect = widget.getBoundingClientRect();
+      dragOffsetX = e.clientX - rect.left;
+      dragOffsetY = e.clientY - rect.top;
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      let newLeft = e.clientX - dragOffsetX;
+      let newTop = e.clientY - dragOffsetY;
+
+      newLeft = Math.max(10, Math.min(window.innerWidth - widget.offsetWidth - 10, newLeft));
+      newTop = Math.max(10, Math.min(window.innerHeight - widget.offsetHeight - 10, newTop));
+
+      widget.style.left = newLeft + 'px';
+      widget.style.top = newTop + 'px';
+      widget.style.right = 'auto';
+
+      localStorage.setItem(POS_KEY, JSON.stringify({ top: newTop, left: newLeft }));
+    });
+
+    document.addEventListener('mouseup', () => { isDragging = false; });
+
+    // Controls
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      pauseBtn.style.background = isPaused ? '#16a34a' : '#0284c7';
+      if (clockEl) clockEl.style.color = isPaused ? '#f59e0b' : '#4ade80';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      secondsElapsed = 0;
+      localStorage.setItem(STORAGE_KEY, '0');
+      updateClockDisplay();
+    });
+
+    minBtn.addEventListener('click', () => {
+      isMinimized = !isMinimized;
+      bodyEl.style.display = isMinimized ? 'none' : 'block';
+      minBtn.textContent = isMinimized ? '➕' : '━';
+    });
+
+    // Start Timer Interval
+    timerInterval = setInterval(() => {
+      if (!isPaused && document.visibilityState === 'visible' && document.hasFocus()) {
+        secondsElapsed++;
+        updateClockDisplay();
+        localStorage.setItem(STORAGE_KEY, secondsElapsed.toString());
+      }
+    }, 1000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWidget);
+  } else {
+    initWidget();
+  }
+
+  // Handle Tab Communication for Popup
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === 'GET_TIME_STATS') {
+      sendResponse({ domain, seconds: secondsElapsed });
+    }
+    return true;
+  });
+})();`,
+
+      "popup.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Website Time Tracker</title>
+  <style>
+    body {
+      width: 320px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+    }
+    h3 { margin-top: 0; color: #38bdf8; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .current-domain { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .current-time { font-family: monospace; font-size: 24px; font-weight: 800; color: #4ade80; margin-top: 4px; }
+    .list-title { font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 8px; }
+    ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    li {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .time-val { font-family: monospace; color: #38bdf8; font-weight: 700; }
+    button {
+      width: 100%;
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <h3>⏱️ Website Active Time Tracker</h3>
+  <div class="card">
+    <div class="current-domain" id="currDomain">Current Site</div>
+    <div class="current-time" id="currTime">00:00:00</div>
+  </div>
+  <div class="list-title">Tracked Sites Today</div>
+  <ul id="siteList"></ul>
+  <button id="resetAllBtn">Reset All Tracked Times</button>
+  <script src="popup.js"></script>
+</body>
+</html>`,
+
+      "popup.js": `document.addEventListener('DOMContentLoaded', () => {
+  const currDomainEl = document.getElementById('currDomain');
+  const currTimeEl = document.getElementById('currTime');
+  const siteListEl = document.getElementById('siteList');
+  const resetAllBtn = document.getElementById('resetAllBtn');
+
+  function formatHHMMSS(sec) {
+    const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+    const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return \`\${h}:\${m}:\${s}\`;
+  }
+
+  function loadStats() {
+    siteListEl.innerHTML = '';
+    let foundCurrent = false;
+
+    // Scan localStorage keys for tracked sites
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('wt_time_')) {
+        const dom = key.replace('wt_time_', '');
+        const sec = parseInt(localStorage.getItem(key) || '0', 10);
+        const li = document.createElement('li');
+        li.innerHTML = \`<span>\${dom}</span><span class="time-val">\${formatHHMMSS(sec)}</span>\`;
+        siteListEl.appendChild(li);
+      }
+    }
+
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0] && tabs[0].id) {
+        chrome.tabs.sendMessage(tabs[0].id, { action: 'GET_TIME_STATS' }, (response) => {
+          if (chrome.runtime.lastError) return;
+          if (response && response.domain) {
+            currDomainEl.textContent = response.domain;
+            currTimeEl.textContent = formatHHMMSS(response.seconds || 0);
+          }
+        });
+      }
+    });
+  }
+
+  resetAllBtn.addEventListener('click', () => {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('wt_time_')) localStorage.removeItem(k);
+    });
+    currTimeEl.textContent = '00:00:00';
+    loadStats();
+  });
+
+  loadStats();
+});`
+    };
+  }
+
   // YouTube Shorts Blocker
-  if (p.includes("youtube") || p.includes("shorts") || p.includes("block")) {
+  if ((p.includes("shorts") && (p.includes("block") || p.includes("hide") || p.includes("youtube"))) || p.includes("shorts blocker")) {
     return {
       "manifest.json": JSON.stringify({
         "manifest_version": 3,
