@@ -5,15 +5,17 @@ An intelligent platform that generates complete, production-ready Chrome extensi
 ## 🌟 Features
 
 - **AI-Powered Generation**: Uses advanced LLM (Llama 3.1 70B) via OpenRouter API to generate Chrome extensions from text prompts
+- **Smart Local Fallback Engine**: Zero-downtime system that automatically generates production-ready extensions even when offline or if API quotas fail
+- **Built-in Smart Extension Templates**: Pre-configured engines for YouTube Shorts Blocker, Word & Character Counter, Website Active Time Tracker, Dark Mode Enforcer, Password Generator, and Task Manager
 - **Complete Extension Generation**: Creates full Chrome extensions with:
   - `manifest.json` (Manifest V3)
   - `popup.html` & `popup.js`
-  - `content.js`
+  - `content.js` (with SPA navigation & MutationObserver debouncing)
   - `background.js` (when needed)
   - `content.css` (when needed)
 - **User Authentication**: Sign up, login, and manage your extension generation history
 - **One-Click Download**: Generates and downloads extensions as ready-to-install ZIP files
-- **Security First**: Code sanitization and validation before generation
+- **Security First**: Code sanitization, defensive message passing, and PBKDF2-SHA512 password security
 - **Extension Updates**: Modify existing extensions with natural language prompts
 - **Modern UI**: Glassmorphic dark theme interface
 - **Docker Ready**: Deploy with Docker Compose
@@ -131,24 +133,25 @@ This will start the application on port 5000.
 
 ### Backend
 - **Express.js** 5.2.1 - Web framework
-- **Node.js** - Runtime
-- **OpenRouter API** - AI model access (Llama 3.1 70B)
+- **Node.js** - Runtime environment
+- **AI Integration**: OpenRouter API (Meta Llama 3.1 70B), `@google/generative-ai` (Gemini), `@openai/sdk`, `@anthropic-ai/sdk`
+- **Smart Fallback Engine**: Local intent analyzer & code generator for zero-downtime offline execution
 
 ### Frontend
-- **Vanilla HTML/CSS/JS** - No framework bloat
-- **Modern CSS** - Glassmorphic design with animations
+- **Vanilla HTML/CSS/JS** - High-performance, framework-free client interface
+- **Modern CSS3** - Custom Glassmorphic theme with smooth animations & tokens
 
 ### Utilities
-- **archiver** 7.0.1 - ZIP file generation
+- **archiver** 7.0.1 - Dynamic ZIP archive streaming
 - **axios** 1.15.0 - HTTP requests
-- **uuid** 8.3.2 - Session management
-- **fs-extra** 11.3.4 - File operations
-- **dotenv** 17.4.2 - Environment variables
-- **cors** 2.8.6 - Cross-origin support
+- **uuid** 8.3.2 - Unique user & session identification
+- **fs-extra** 11.3.4 - Async file system operations
+- **dotenv** 17.4.2 - Environment variable orchestration
+- **cors** 2.8.6 - Cross-origin resource security
 
 ### DevOps
-- **Docker** - Containerization
-- **Docker Compose** - Orchestration
+- **Docker** - Application containerization
+- **Docker Compose** - Container orchestration
 
 ## 📦 Dependencies
 
@@ -157,6 +160,9 @@ See [package.json](package.json) for the complete list. Key dependencies:
 ```json
 {
   "express": "^5.2.1",
+  "@google/generative-ai": "^0.24.1",
+  "openai": "^6.34.0",
+  "@anthropic-ai/sdk": "^0.90.0",
   "axios": "^1.15.0",
   "archiver": "^7.0.1",
   "dotenv": "^17.4.2",
@@ -219,9 +225,9 @@ extension/
 - Go to `chrome://extensions/` and enable "Developer mode"
 - Click "Load unpacked" and select the folder
 
-### "API Key Error"
-- Verify `OPENROUTER_API_KEY` is set in `.env`
-- Ensure the key has quota available at [OpenRouter](https://openrouter.ai)
+### "API Key Error or Offline Mode"
+- Verify `OPENROUTER_API_KEY` is set in `.env` and has active quota at [OpenRouter](https://openrouter.ai).
+- If the API key is missing or invalid, the **Smart Local Extension Engine** automatically intercepts generation to produce a fully functional Manifest V3 extension offline without interrupting application execution.
 
 ### "File not found errors"
 - Ensure `/tmp` directory exists: `mkdir -p tmp`
